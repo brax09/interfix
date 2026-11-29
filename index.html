@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interfix · Fix your internet</title>
+    <title>Interfix · Home</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
@@ -106,6 +106,11 @@
             color: #ffffff;
         }
 
+        .nav-links a.active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
         .btn-outline {
             border: 1.5px solid #2d5f9e;
             background: transparent;
@@ -124,65 +129,63 @@
             color: #ffffff;
         }
 
-        /* ----- HERO SECTION ----- */
-        .hero {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 3rem;
-            padding: 3rem 0 2rem;
-            flex: 1;
-            align-items: center;
+        /* ----- PAGE HEADER ----- */
+        .page-header {
+            margin: 1.5rem 0 2rem;
         }
 
-        .hero-content {
-            flex: 1 1 350px;
-        }
-
-        .hero-badge {
-            background: rgba(30, 75, 138, 0.5);
-            backdrop-filter: blur(4px);
-            display: inline-block;
-            padding: 0.35rem 1rem;
-            border-radius: 40px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: #aac8ff;
-            border: 1px solid rgba(100, 160, 255, 0.3);
-            margin-bottom: 1.5rem;
-            letter-spacing: 0.2px;
-        }
-
-        .hero h1 {
-            font-size: 3.5rem;
+        .page-header h1 {
+            font-size: 2.4rem;
             font-weight: 700;
-            line-height: 1.15;
             letter-spacing: -0.02em;
             color: #ffffff;
-            margin-bottom: 1.2rem;
+            margin-bottom: 0.5rem;
         }
 
-        .hero h1 i {
+        .page-header h1 i {
             color: #6ea8fe;
-            font-style: normal;
-            text-shadow: 0 0 20px rgba(70, 140, 255, 0.5);
+            margin-right: 10px;
         }
 
-        .hero p {
-            font-size: 1.2rem;
+        .page-header p {
             color: #b8cef0;
-            max-width: 540px;
-            margin-bottom: 2.5rem;
-            opacity: 0.9;
-            line-height: 1.6;
+            font-size: 1.05rem;
+            max-width: 700px;
         }
 
-        .cta-group {
+        /* ----- HOME HERO ----- */
+        .hero {
+            background: rgba(15, 40, 75, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(70, 130, 210, 0.3);
+            border-radius: 32px;
+            padding: 2.8rem 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(100, 170, 255, 0.1);
             display: flex;
+            justify-content: space-between;
+            align-items: center;
             flex-wrap: wrap;
+            gap: 2rem;
+        }
+
+        .hero-text h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.6rem;
+        }
+
+        .hero-text p {
+            color: #b8cef0;
+            max-width: 520px;
+            margin-bottom: 1.6rem;
+        }
+
+        .hero-actions {
+            display: flex;
             gap: 1rem;
-            margin-bottom: 1rem;
+            flex-wrap: wrap;
         }
 
         .btn-primary {
@@ -198,14 +201,10 @@
             gap: 0.6rem;
             box-shadow: 0 8px 20px rgba(0, 70, 180, 0.4);
             transition: transform 0.15s ease, box-shadow 0.2s ease;
-            cursor: default;
+            cursor: pointer;
             letter-spacing: 0.2px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             text-decoration: none;
-        }
-
-        .btn-primary i {
-            font-size: 1rem;
         }
 
         .btn-primary:hover {
@@ -226,7 +225,7 @@
             align-items: center;
             gap: 0.6rem;
             transition: all 0.2s ease;
-            cursor: default;
+            cursor: pointer;
             text-decoration: none;
         }
 
@@ -236,130 +235,192 @@
             color: #ffffff;
         }
 
-        /* Right visual — network card */
-        .hero-visual {
-            flex: 1 1 350px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .card-network {
-            background: rgba(15, 40, 75, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(70, 130, 210, 0.3);
-            border-radius: 32px;
-            padding: 2rem 2rem 1.8rem;
-            width: 100%;
-            max-width: 380px;
-            box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(100, 170, 255, 0.1);
-            transition: transform 0.3s ease;
-        }
-
-        .card-network:hover {
-            transform: scale(1.01);
-            border-color: rgba(100, 170, 255, 0.5);
-        }
-
-        .signal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.8rem;
-        }
-
-        .signal-header span {
-            font-weight: 600;
-            color: #c2d6ff;
-            font-size: 0.95rem;
-        }
-
-        .signal-bars {
-            display: flex;
-            gap: 6px;
-            align-items: flex-end;
-        }
-
-        .signal-bars .bar {
-            width: 8px;
-            background: #2d5f9e;
-            border-radius: 4px;
-        }
-
-        .bar:nth-child(1) { height: 12px; }
-        .bar:nth-child(2) { height: 20px; }
-        .bar:nth-child(3) { height: 28px; }
-        .bar:nth-child(4) { height: 36px; background: #6ea8fe; box-shadow: 0 0 12px #3a7bd5; }
-        .bar:nth-child(5) { height: 44px; background: #2d5f9e; }
-
-        .network-line {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            margin-bottom: 1.2rem;
+        /* Hero right: last speed test */
+        .hero-stats {
             background: rgba(0, 30, 70, 0.5);
-            padding: 0.9rem 1.2rem;
-            border-radius: 18px;
-            border-left: 4px solid #3a7bd5;
+            border-radius: 24px;
+            border: 1px solid rgba(70, 130, 200, 0.25);
+            padding: 1.6rem 2rem;
+            min-width: 280px;
+            flex: 1;
+            max-width: 380px;
         }
 
-        .network-line i {
-            font-size: 1.2rem;
-            color: #6ea8fe;
-            width: 24px;
-        }
-
-        .network-line .label {
-            color: #9bb6e0;
-            font-size: 0.9rem;
-        }
-
-        .network-line .value {
-            color: #ffffff;
+        .hero-stats h3 {
+            font-size: 1rem;
             font-weight: 600;
-            margin-left: auto;
+            color: #ffffff;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .speed-meter {
+        .hero-stats h3 i {
+            color: #6ea8fe;
+        }
+
+        .stat-row {
             display: flex;
             justify-content: space-between;
-            margin: 1.5rem 0 1.2rem;
-        }
-
-        .speed-item {
-            text-align: center;
-        }
-
-        .speed-value {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: #ffffff;
-        }
-
-        .speed-unit {
-            font-size: 0.75rem;
-            color: #7d97c0;
-        }
-
-        .ping-badge {
-            background: #0e2a4a;
-            border-radius: 40px;
-            padding: 0.6rem 1rem;
-            text-align: center;
-            font-size: 0.9rem;
-            color: #9bb6e0;
-            border: 1px solid rgba(60, 120, 200, 0.5);
-            display: flex;
-            justify-content: center;
             align-items: center;
-            gap: 10px;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.12);
+            font-size: 0.9rem;
         }
 
-        .ping-badge i {
-            color: #4caf50;
+        .stat-row:last-of-type {
+            border-bottom: none;
         }
 
-        /* ----- FOOTER (minimal) ----- */
+        .stat-label {
+            color: #9bb6e0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-label i {
+            color: #6ea8fe;
+            width: 16px;
+            font-size: 0.8rem;
+        }
+
+        .stat-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .stat-value.good {
+            color: #8be28b;
+        }
+
+        .stat-value.warn {
+            color: #ffb74d;
+        }
+
+        .last-test-time {
+            margin-top: 1rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(70, 130, 200, 0.2);
+            font-size: 0.8rem;
+            color: #8199c0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .last-test-time i {
+            color: #6ea8fe;
+            font-size: 0.75rem;
+        }
+
+        /* ----- LOWER GRID ----- */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 950px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .hero-stats {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+
+        .detail-card {
+            background: rgba(18, 45, 80, 0.5);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(70, 130, 200, 0.25);
+            border-radius: 24px;
+            padding: 1.6rem 1.8rem;
+            transition: all 0.25s ease;
+        }
+
+        .detail-card:hover {
+            border-color: rgba(100, 170, 255, 0.4);
+            background: rgba(25, 55, 100, 0.6);
+        }
+
+        .detail-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-card h3 i {
+            color: #6ea8fe;
+            font-size: 1rem;
+        }
+
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.12);
+            font-size: 0.9rem;
+        }
+
+        .info-line:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #9bb6e0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-label i {
+            color: #6ea8fe;
+            width: 18px;
+            font-size: 0.85rem;
+        }
+
+        .info-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .info-value.good {
+            color: #8be28b;
+        }
+
+        .info-value.warn {
+            color: #ffb74d;
+        }
+
+        /* Quality badge */
+        .quality-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(76, 175, 80, 0.15);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #8be28b;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.8rem;
+        }
+
+        /* Footer */
         .footer {
             border-top: 1px solid rgba(70, 130, 200, 0.2);
             padding: 1.8rem 0;
@@ -373,26 +434,8 @@
             color: #7d97c0;
         }
 
-        .footer-links {
-            display: flex;
-            gap: 2rem;
-        }
-
-        .footer-links a {
-            color: #9bb6e0;
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .footer-links a:hover {
-            color: #ffffff;
-        }
-
         /* Responsive */
         @media (max-width: 800px) {
-            .hero h1 {
-                font-size: 2.8rem;
-            }
             .navbar {
                 flex-direction: column;
                 gap: 1.2rem;
@@ -404,9 +447,14 @@
                 flex-wrap: wrap;
                 gap: 1rem;
             }
+            .page-header h1 {
+                font-size: 2rem;
+            }
             .hero {
-                padding: 2rem 0;
-                gap: 2rem;
+                padding: 1.8rem 1.5rem;
+            }
+            .hero-text h2 {
+                font-size: 1.6rem;
             }
         }
 
@@ -414,18 +462,14 @@
             .container {
                 padding: 0 1.2rem;
             }
-            .hero h1 {
-                font-size: 2.3rem;
+            .hero {
+                padding: 1.5rem 1.2rem;
             }
-            .hero p {
-                font-size: 1rem;
+            .hero-stats {
+                padding: 1.2rem 1.4rem;
             }
-            .btn-primary, .btn-secondary {
-                padding: 0.75rem 1.5rem;
-                font-size: 0.9rem;
-            }
-            .card-network {
-                padding: 1.5rem;
+            .detail-card {
+                padding: 1.3rem;
             }
             .footer {
                 justify-content: center;
@@ -436,7 +480,7 @@
 <body>
     <div class="bg-glow"></div>
     <div class="container">
-        <!-- NAVBAR with updated links (Support removed) -->
+        <!-- NAVBAR -->
         <header class="navbar">
             <div class="logo">
                 <div class="logo-icon"><i class="fas fa-wifi"></i></div>
@@ -444,82 +488,209 @@
             </div>
             <div class="nav-links">
                 <a href="diagnose.html">Diagnose</a>
-                <a href="#">Fix guide</a>
+                <a href="fix-guide.html">Fix guide</a>
                 <a href="speed-test.html">Speed test</a>
+                <a href="#">Support</a>
                 <div class="btn-outline">Sign in</div>
             </div>
         </header>
 
-        <!-- HERO MAIN -->
-        <section class="hero">
-            <div class="hero-content">
-                <div class="hero-badge"><i class="fas fa-bolt" style="margin-right: 6px;"></i>Real‑time connection repair</div>
-                <h1>Fix your internet <i>in seconds</i></h1>
-                <p>Interfix diagnoses and resolves connection drops, slow speeds, and DNS issues — all in one place. No more restart‑everything guesswork.</p>
-                <div class="cta-group">
-                    <!-- "Diagnose now" links to diagnose.html -->
-                    <a href="diagnose.html" class="btn-primary"><i class="fas fa-stethoscope"></i> Diagnose now</a>
-                    <!-- "See how it works" can link to speed test as a demo or stay as a placeholder -->
-                    <a href="speed-test.html" class="btn-secondary"><i class="fas fa-play"></i> See how it works</a>
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h1><i class="fas fa-house-signal"></i> Welcome back</h1>
+            <p>Diagnose issues, run speed tests, and keep your connection healthy — all in one place.</p>
+        </div>
+
+        <!-- HERO -->
+        <div class="hero">
+            <div class="hero-text">
+                <h2>Your connection at a glance</h2>
+                <p>Run a quick diagnostic or test your speed to see how your network is performing right now.</p>
+                <div class="hero-actions">
+                    <a href="diagnose.html" class="btn-primary"><i class="fas fa-stethoscope"></i> Run diagnose</a>
+                    <a href="speed-test.html" class="btn-secondary"><i class="fas fa-tachometer-alt"></i> Speed test</a>
                 </div>
             </div>
 
-            <!-- Right visual: network health card -->
-            <div class="hero-visual">
-                <div class="card-network">
-                    <div class="signal-header">
-                        <span><i class="fas fa-chart-line" style="margin-right: 6px; color: #6ea8fe;"></i> Connection health</span>
-                        <div class="signal-bars">
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                            <div class="bar"></div>
-                        </div>
-                    </div>
-
-                    <div class="network-line">
-                        <i class="fas fa-globe"></i>
-                        <span class="label">DNS response</span>
-                        <span class="value">24 ms</span>
-                    </div>
-                    <div class="network-line">
-                        <i class="fas fa-exchange-alt"></i>
-                        <span class="label">Packet loss</span>
-                        <span class="value" style="color:#a0e0a0;">0.2%</span>
-                    </div>
-                    <div class="network-line">
-                        <i class="fas fa-shield-alt"></i>
-                        <span class="label">Gateway ping</span>
-                        <span class="value">8 ms</span>
-                    </div>
-
-                    <div class="speed-meter">
-                        <div class="speed-item">
-                            <div class="speed-value">92.4</div>
-                            <div class="speed-unit">Mbps down</div>
-                        </div>
-                        <div class="speed-item">
-                            <div class="speed-value">38.2</div>
-                            <div class="speed-unit">Mbps up</div>
-                        </div>
-                    </div>
-
-                    <div class="ping-badge">
-                        <i class="fas fa-check-circle" style="color: #4caf50;"></i> 
-                        <span>Interfix connected · No issues found</span>
-                    </div>
+            <!-- LAST SPEED TEST SUMMARY (right side) -->
+            <div class="hero-stats" id="lastSpeedTestCard">
+                <h3><i class="fas fa-gauge-high"></i> Last speed test</h3>
+                <div class="stat-row">
+                    <span class="stat-label"><i class="fas fa-download"></i> Download</span>
+                    <span class="stat-value" id="lastDownload">92.4 Mbps</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label"><i class="fas fa-upload"></i> Upload</span>
+                    <span class="stat-value" id="lastUpload">38.2 Mbps</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label"><i class="fas fa-clock"></i> Latency</span>
+                    <span class="stat-value" id="lastLatency">12 ms</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label"><i class="fas fa-wave-square"></i> Jitter</span>
+                    <span class="stat-value" id="lastJitter">3 ms</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-label"><i class="fas fa-signal"></i> Quality</span>
+                    <span class="stat-value good" id="lastQuality">Excellent</span>
+                </div>
+                <!-- last speed test: date and time at bottom -->
+                <div class="last-test-time" id="lastTestTime">
+                    <i class="fas fa-calendar-alt"></i> Last speed test: Today, 14:32
                 </div>
             </div>
-        </section>
+        </div>
 
-        <!-- FOOTER: Support link removed -->
+        <!-- LOWER GRID -->
+        <div class="details-grid">
+            <!-- Connection details -->
+            <div class="detail-card">
+                <h3><i class="fas fa-info-circle"></i> Connection details</h3>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-server"></i> ISP</span>
+                    <span class="info-value">Comcast Xfinity</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-map-marker-alt"></i> Test server</span>
+                    <span class="info-value">New York, US</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-network-wired"></i> Connection type</span>
+                    <span class="info-value">Ethernet · 1 Gbps</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-globe"></i> Public IP</span>
+                    <span class="info-value">203.0.113.42</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-shield-alt"></i> IP location</span>
+                    <span class="info-value">Newark, NJ</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-signal"></i> Connection quality</span>
+                    <span class="info-value good">Excellent · 98/100</span>
+                </div>
+                <div class="quality-badge"><i class="fas fa-medal"></i> Ready for 4K streaming & gaming</div>
+            </div>
+
+            <!-- Recent activity / tips -->
+            <div class="detail-card">
+                <h3><i class="fas fa-lightbulb"></i> Quick tips</h3>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-router"></i> Router placement</span>
+                    <span class="info-value">Central, elevated</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-wifi"></i> Wi‑Fi band</span>
+                    <span class="info-value">5 GHz preferred</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-shield-halved"></i> Security</span>
+                    <span class="info-value good">WPA3 enabled</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-microchip"></i> Firmware</span>
+                    <span class="info-value">Up to date</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-users"></i> Devices connected</span>
+                    <span class="info-value">12</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-bolt"></i> Latency under load</span>
+                    <span class="info-value warn">+18 ms</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
         <footer class="footer">
-            <div class="footer-links">
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
-            </div>
+            <!-- Privacy and Terms removed -->
         </footer>
     </div>
+
+    <script>
+        (function() {
+            // Read last speed test from localStorage (saved by speed-test.html)
+            const DEFAULT_TEST = {
+                download: 92.4,
+                upload: 38.2,
+                latency: 12,
+                jitter: 3,
+                quality: 'Excellent',
+                timestamp: Date.now() - 45 * 60 * 1000 // 45 minutes ago as fallback
+            };
+
+            function loadLastSpeedTest() {
+                try {
+                    const stored = localStorage.getItem('interfix_last_speed_test');
+                    if (stored) {
+                        const parsed = JSON.parse(stored);
+                        // Validate shape
+                        if (typeof parsed.download === 'number' && typeof parsed.upload === 'number') {
+                            return parsed;
+                        }
+                    }
+                } catch (e) {
+                    // ignore errors
+                }
+                return DEFAULT_TEST;
+            }
+
+            function formatDateTime(timestamp) {
+                const d = new Date(timestamp);
+                const now = new Date();
+
+                const isToday = d.toDateString() === now.toDateString();
+
+                const yesterday = new Date(now);
+                yesterday.setDate(now.getDate() - 1);
+                const isYesterday = d.toDateString() === yesterday.toDateString();
+
+                const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                if (isToday) {
+                    return 'Today, ' + timeStr;
+                } else if (isYesterday) {
+                    return 'Yesterday, ' + timeStr;
+                } else {
+                    const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+                    return dateStr + ', ' + timeStr;
+                }
+            }
+
+            function getQualityLabel(download, latency) {
+                // Simple quality heuristic based on download and latency
+                let score = Math.min(100, Math.round(
+                    (download / 1.5) * 0.6 + (100 - Math.min(latency, 100)) * 0.4
+                ));
+                score = Math.max(10, Math.min(100, score));
+                if (score >= 80) return { label: 'Excellent', cls: 'good' };
+                if (score >= 50) return { label: 'Good', cls: 'good' };
+                if (score >= 30) return { label: 'Fair', cls: 'warn' };
+                return { label: 'Poor', cls: 'warn' };
+            }
+
+            function renderLastSpeedTest() {
+                const test = loadLastSpeedTest();
+
+                document.getElementById('lastDownload').textContent = test.download.toFixed(1) + ' Mbps';
+                document.getElementById('lastUpload').textContent = test.upload.toFixed(1) + ' Mbps';
+                document.getElementById('lastLatency').textContent = Math.round(test.latency) + ' ms';
+                document.getElementById('lastJitter').textContent = Math.round(test.jitter) + ' ms';
+
+                const quality = getQualityLabel(test.download, test.latency);
+                const qualityEl = document.getElementById('lastQuality');
+                qualityEl.textContent = quality.label;
+                qualityEl.className = 'stat-value ' + quality.cls;
+
+                document.getElementById('lastTestTime').innerHTML =
+                    '<i class="fas fa-calendar-alt"></i> Last speed test: ' + formatDateTime(test.timestamp);
+            }
+
+            renderLastSpeedTest();
+        })();
+    </script>
 </body>
 </html>
