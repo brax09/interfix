@@ -186,7 +186,6 @@
         }
 
         .btn-primary {
-            background: #1e5bb8;
             background: linear-gradient(145deg, #1e5bb8, #15458c);
             border: none;
             padding: 0.9rem 2rem;
@@ -202,6 +201,7 @@
             cursor: default;
             letter-spacing: 0.2px;
             border: 1px solid rgba(255, 255, 255, 0.1);
+            text-decoration: none;
         }
 
         .btn-primary i {
@@ -227,6 +227,7 @@
             gap: 0.6rem;
             transition: all 0.2s ease;
             cursor: default;
+            text-decoration: none;
         }
 
         .btn-secondary:hover {
@@ -435,35 +436,35 @@
 <body>
     <div class="bg-glow"></div>
     <div class="container">
-        <!-- NAVBAR -->
+        <!-- NAVBAR with updated links (Support removed) -->
         <header class="navbar">
             <div class="logo">
                 <div class="logo-icon"><i class="fas fa-wifi"></i></div>
                 <div class="logo-text">Inter<span>fix</span></div>
             </div>
             <div class="nav-links">
-                <a href="#">Diagnose</a>
+                <a href="diagnose.html">Diagnose</a>
                 <a href="#">Fix guide</a>
-                <a href="#">Speed test</a>
-                <a href="#">Support</a>
+                <a href="speed-test.html">Speed test</a>
                 <div class="btn-outline">Sign in</div>
             </div>
         </header>
 
-        <!-- HERO MAIN (now fills the space, with no stats below) -->
+        <!-- HERO MAIN -->
         <section class="hero">
             <div class="hero-content">
                 <div class="hero-badge"><i class="fas fa-bolt" style="margin-right: 6px;"></i>Real‑time connection repair</div>
                 <h1>Fix your internet <i>in seconds</i></h1>
                 <p>Interfix diagnoses and resolves connection drops, slow speeds, and DNS issues — all in one place. No more restart‑everything guesswork.</p>
                 <div class="cta-group">
-                    <div class="btn-primary"><i class="fas fa-stethoscope"></i> Diagnose now</div>
-                    <div class="btn-secondary"><i class="fas fa-play"></i> See how it works</div>
+                    <!-- "Diagnose now" links to diagnose.html -->
+                    <a href="diagnose.html" class="btn-primary"><i class="fas fa-stethoscope"></i> Diagnose now</a>
+                    <!-- "See how it works" can link to speed test as a demo or stay as a placeholder -->
+                    <a href="speed-test.html" class="btn-secondary"><i class="fas fa-play"></i> See how it works</a>
                 </div>
-                <!-- Stats removed -->
             </div>
 
-            <!-- Right visual: network health card (intact) -->
+            <!-- Right visual: network health card -->
             <div class="hero-visual">
                 <div class="card-network">
                     <div class="signal-header">
@@ -512,12 +513,11 @@
             </div>
         </section>
 
-        <!-- FOOTER: only links, copyright and extra items removed -->
+        <!-- FOOTER: Support link removed -->
         <footer class="footer">
             <div class="footer-links">
                 <a href="#">Privacy</a>
                 <a href="#">Terms</a>
-                <a href="#">Support</a>
             </div>
         </footer>
     </div>
