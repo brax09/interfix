@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interfix · Fix guide</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0a192f;
+            color: #e2eafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 20%, rgba(30, 80, 150, 0.25), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* ----- HEADER / NAV (consistent) ----- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.8rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.2);
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            background: #1e4b8a;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #90c2ff;
+            font-size: 1.5rem;
+            box-shadow: 0 6px 14px rgba(0, 80, 200, 0.3);
+        }
+
+        .logo-text {
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0, 100, 255, 0.3);
+        }
+
+        .logo-text span {
+            color: #6ea8fe;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #b6cdf0;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.2s ease;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .nav-links a.active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-outline {
+            border: 1.5px solid #2d5f9e;
+            background: transparent;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            color: #b6cdf0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .btn-outline:hover {
+            background: rgba(45, 95, 158, 0.2);
+            border-color: #4a7ec0;
+            color: #ffffff;
+        }
+
+        /* ----- PAGE HEADER ----- */
+        .page-header {
+            margin: 1.5rem 0 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header h1 i {
+            color: #6ea8fe;
+            margin-right: 10px;
+        }
+
+        .page-header p {
+            color: #b8cef0;
+            font-size: 1.05rem;
+            max-width: 760px;
+        }
+
+        /* ----- SEARCH / FILTER BAR ----- */
+        .search-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2.2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1 1 280px;
+            background: rgba(15, 40, 75, 0.7);
+            border: 1px solid rgba(70, 130, 210, 0.35);
+            border-radius: 50px;
+            padding: 0.85rem 1.5rem;
+            color: #e2eafc;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-input i {
+            color: #6ea8fe;
+        }
+
+        .search-input input {
+            background: transparent;
+            border: none;
+            color: #e2eafc;
+            font-size: 0.95rem;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .search-input input::placeholder {
+            color: #7d97c0;
+        }
+
+        .search-input:focus-within {
+            border-color: #4a7ec0;
+            box-shadow: 0 0 0 3px rgba(70, 140, 255, 0.12);
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 0.6rem 1.3rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: rgba(30, 75, 138, 0.4);
+            border: 1px solid rgba(70, 130, 210, 0.3);
+            color: #b6cdf0;
+            cursor: default;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .chip:hover {
+            background: rgba(45, 95, 158, 0.4);
+            border-color: #4a7ec0;
+            color: #ffffff;
+        }
+
+        .chip.active {
+            background: #1e5bb8;
+            border-color: #1e5bb8;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 80, 200, 0.3);
+        }
+
+        /* ----- GUIDE GRID ----- */
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .guide-card {
+            background: rgba(18, 45, 80, 0.5);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(70, 130, 200, 0.25);
+            border-radius: 24px;
+            padding: 1.8rem 1.6rem;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 15px 25px -12px rgba(0, 0, 0, 0.3);
+        }
+
+        .guide-card:hover {
+            border-color: rgba(100, 170, 255, 0.5);
+            background: rgba(25, 55, 100, 0.6);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.45);
+        }
+
+        .guide-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .guide-icon {
+            width: 48px;
+            height: 48px;
+            background: #1e4b8a;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #90c2ff;
+            box-shadow: 0 8px 18px rgba(0, 80, 200, 0.25);
+            flex-shrink: 0;
+        }
+
+        .guide-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .difficulty {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .difficulty.easy {
+            background: rgba(76, 175, 80, 0.15);
+            color: #8be28b;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .difficulty.medium {
+            background: rgba(255, 152, 0, 0.12);
+            color: #ffb74d;
+            border: 1px solid rgba(255, 152, 0, 0.3);
+        }
+
+        .difficulty.advanced {
+            background: rgba(244, 67, 54, 0.12);
+            color: #ff8a80;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+
+        .time-estimate {
+            font-size: 0.75rem;
+            color: #7d97c0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .guide-card h3 {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+
+        .guide-card p {
+            color: #a5bbdf;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 1.2rem;
+            flex: 1;
+        }
+
+        .steps-preview {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 1.4rem;
+            padding: 0.9rem 1rem;
+            background: rgba(0, 25, 60, 0.45);
+            border-radius: 14px;
+            border-left: 3px solid #3a7bd5;
+        }
+
+        .step-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #9bb6e0;
+        }
+
+        .step-line i {
+            color: #6ea8fe;
+            font-size: 0.7rem;
+            width: 14px;
+        }
+
+        .guide-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            margin-top: auto;
+        }
+
+        .btn-guide {
+            background: linear-gradient(145deg, #1e5bb8, #15458c);
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 6px 16px rgba(0, 70, 180, 0.35);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            cursor: default;
+            letter-spacing: 0.2px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-guide:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(0, 100, 255, 0.45);
+            background: linear-gradient(145deg, #2568cc, #1a4e9e);
+        }
+
+        .btn-guide-outline {
+            background: transparent;
+            border: 1.5px solid #2d5f9e;
+            padding: 0.7rem 1.4rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #c2d6ff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .btn-guide-outline:hover {
+            background: rgba(45, 95, 158, 0.2);
+            border-color: #4a7ec0;
+            color: #ffffff;
+        }
+
+        .guide-category {
+            font-size: 0.72rem;
+            color: #6ea8fe;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        /* ----- QUICK TOOLS STRIP ----- */
+        .quick-tools {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            background: rgba(14, 42, 74, 0.6);
+            border: 1px solid rgba(70, 130, 200, 0.25);
+            border-radius: 24px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .quick-tools-text h3 {
+            color: #ffffff;
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .quick-tools-text p {
+            color: #9bb6e0;
+            font-size: 0.85rem;
+        }
+
+        .quick-tools-actions {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid rgba(70, 130, 200, 0.2);
+            padding: 1.8rem 0;
+            margin-top: auto;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            font-size: 0.9rem;
+            color: #7d97c0;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: #9bb6e0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1.2rem;
+                align-items: flex-start;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 0 1.2rem;
+            }
+            .guide-card {
+                padding: 1.5rem;
+            }
+            .quick-tools {
+                padding: 1.2rem;
+            }
+            .footer {
+                justify-content: center;
+            }
+            .guide-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-guide, .btn-guide-outline {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="container">
+        <!-- NAVBAR -->
+        <header class="navbar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-wifi"></i></div>
+                <div class="logo-text">Inter<span>fix</span></div>
+            </div>
+            <div class="nav-links">
+                <a href="diagnose.html">Diagnose</a>
+                <a href="fix-guide.html" class="active">Fix guide</a>
+                <a href="#">Speed test</a>
+                <a href="#">Support</a>
+                <div class="btn-outline">Sign in</div>
+            </div>
+        </header>
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h1><i class="fas fa-book-open"></i> Fix guide</h1>
+            <p>Step-by-step solutions for every common internet problem. Follow along, or use our one‑click tools to resolve issues automatically.</p>
+        </div>
+
+        <!-- SEARCH + FILTERS -->
+        <div class="search-bar">
+            <div class="search-input">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search guides (e.g., 'slow wifi', 'DNS error')…">
+            </div>
+            <div class="filter-chips">
+                <div class="chip active"><i class="fas fa-list"></i> All</div>
+                <div class="chip"><i class="fas fa-wifi"></i> Wi‑Fi</div>
+                <div class="chip"><i class="fas fa-globe"></i> DNS</div>
+                <div class="chip"><i class="fas fa-tachometer-alt"></i> Speed</div>
+                <div class="chip"><i class="fas fa-router"></i> Router</div>
+            </div>
+        </div>
+
+        <!-- QUICK TOOLS STRIP (advertised features) -->
+        <div class="quick-tools">
+            <div class="quick-tools-text">
+                <h3><i class="fas fa-bolt" style="color: #6ea8fe; margin-right: 6px;"></i> Prefer one‑click fixes?</h3>
+                <p>Let Interfix automatically resolve your issues.</p>
+            </div>
+            <div class="quick-tools-actions">
+                <div class="btn-guide"><i class="fas fa-stethoscope"></i> Run diagnosis</div>
+                <div class="btn-guide-outline"><i class="fas fa-broom"></i> Flush DNS</div>
+                <div class="btn-guide-outline"><i class="fas fa-undo-alt"></i> Renew IP</div>
+            </div>
+        </div>
+
+        <!-- GUIDE GRID -->
+        <div class="guide-grid">
+            <!-- GUIDE 1 -->
+            <div class="guide-card">
+                <div class="guide-top">
+                    <div class="guide-icon"><i class="fas fa-wifi"></i></div>
+                    <div class="guide-meta">
+                        <span class="difficulty easy">Easy</span>
+                        <span class="time-estimate"><i class="far fa-clock"></i> 2 min</span>
+                    </div>
+                </div>
+                <div class="guide-category">Wi‑Fi</div>
+                <h3>Wi‑Fi keeps disconnecting</h3>
+                <p>Random drops are usually caused by interference or power-saving settings. Here's how to stabilize your connection.</p>
+                <div class="steps-preview">
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Move router away from metal / microwaves</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Disable Wi‑Fi power saving (Windows / macOS)</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Update network adapter driver</div>
+                </div>
+                <div class="guide-footer">
+                    <div class="btn-guide"><i class="fas fa-play"></i> Start guide</div>
+                    <div class="btn-guide-outline"><i class="fas fa-bookmark"></i> Save</div>
+                </div>
+            </div>
+
+            <!-- GUIDE 2 -->
+            <div class="guide-card">
+                <div class="guide-top">
+                    <div class="guide-icon"><i class="fas fa-globe"></i></div>
+                    <div class="guide-meta">
+                        <span class="difficulty easy">Easy</span>
+                        <span class="time-estimate"><i class="far fa-clock"></i> 1 min</span>
+                    </div>
+                </div>
+                <div class="guide-category">DNS</div>
+                <h3>DNS server not responding</h3>
+                <p>This error blocks all web access. Fix it by flushing DNS or switching to a reliable public resolver.</p>
+                <div class="steps-preview">
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Flush DNS cache (ipconfig /flushdns)</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Change DNS to 8.8.8.8 / 8.8.4.4</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Restart router & modem</div>
+                </div>
+                <div class="guide-footer">
+                    <div class="btn-guide"><i class="fas fa-play"></i> Start guide</div>
+                    <div class="btn-guide-outline"><i class="fas fa-bookmark"></i> Save</div>
+                </div>
+            </div>
+
+            <!-- GUIDE 3 -->
+            <div class="guide-card">
+                <div class="guide-top">
+                    <div class="guide-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    <div class="guide-meta">
+                        <span class="difficulty medium">Medium</span>
+                        <span class="time-estimate"><i class="far fa-clock"></i> 4 min</span>
+                    </div>
+                </div>
+                <div class="guide-category">Speed</div>
+                <h3>Internet is slow on all devices</h3>
+                <p>Bandwidth throttling or a congested channel could be the culprit. Run these checks to restore speed.</p>
+                <div class="steps-preview">
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Run a speed test (Interfix speed tool)</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Switch router to 5 GHz band</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Check for background downloads / updates</div>
+                </div>
+                <div class="guide-footer">
+                    <div class="btn-guide"><i class="fas fa-play"></i> Start guide</div>
+                    <div class="btn-guide-outline"><i class="fas fa-bookmark"></i> Save</div>
+                </div>
+            </div>
+
+            <!-- GUIDE 4 -->
+            <div class="guide-card">
+                <div class="guide-top">
+                    <div class="guide-icon"><i class="fas fa-router"></i></div>
+                    <div class="guide-meta">
+                        <span class="difficulty medium">Medium</span>
+                        <span class="time-estimate"><i class="far fa-clock"></i> 5 min</span>
+                    </div>
+                </div>
+                <div class="guide-category">Router</div>
+                <h3>Router keeps rebooting</h3>
+                <p>Frequent reboots can be caused by overheating, faulty firmware, or a failing power adapter.</p>
+                <div class="steps-preview">
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Check power adapter & cables</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Update router firmware</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Factory reset as last resort</div>
+                </div>
+                <div class="guide-footer">
+                    <div class="btn-guide"><i class="fas fa-play"></i> Start guide</div>
+                    <div class="btn-guide-outline"><i class="fas fa-bookmark"></i> Save</div>
+                </div>
+            </div>
+
+            <!-- GUIDE 5 -->
+            <div class="guide-card">
+                <div class="guide-top">
+                    <div class="guide-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="guide-meta">
+                        <span class="difficulty advanced">Advanced</span>
+                        <span class="time-estimate"><i class="far fa-clock"></i> 8 min</span>
+                    </div>
+                </div>
+                <div class="guide-category">Speed</div>
+                <h3>High packet loss & jitter</h3>
+                <p>Packet loss ruins gaming and video calls. Identify the source with ping tests and fix via QoS settings.</p>
+                <div class="steps-preview">
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Run ping test to 8.8.8.8</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Enable QoS on router</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Replace old Ethernet cables</div>
+                </div>
+                <div class="guide-footer">
+                    <div class="btn-guide"><i class="fas fa-play"></i> Start guide</div>
+                    <div class="btn-guide-outline"><i class="fas fa-bookmark"></i> Save</div>
+                </div>
+            </div>
+
+            <!-- GUIDE 6 -->
+            <div class="guide-card">
+                <div class="guide-top">
+                    <div class="guide-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="guide-meta">
+                        <span class="difficulty easy">Easy</span>
+                        <span class="time-estimate"><i class="far fa-clock"></i> 2 min</span>
+                    </div>
+                </div>
+                <div class="guide-category">Wi‑Fi</div>
+                <h3>Connected but no internet</h3>
+                <p>You're on Wi‑Fi but can't load pages. This usually means an IP or DNS issue between your device and router.</p>
+                <div class="steps-preview">
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Renew DHCP lease (ipconfig /renew)</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Ping your gateway</div>
+                    <div class="step-line"><i class="fas fa-check-circle"></i> Reboot router and modem</div>
+                </div>
+                <div class="guide-footer">
+                    <div class="btn-guide"><i class="fas fa-play"></i> Start guide</div>
+                    <div class="btn-guide-outline"><i class="fas fa-bookmark"></i> Save</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Support</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
