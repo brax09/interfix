@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interfix · Speed test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0a192f;
+            color: #e2eafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 20%, rgba(30, 80, 150, 0.25), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* ----- HEADER / NAV ----- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.8rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.2);
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            background: #1e4b8a;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #90c2ff;
+            font-size: 1.5rem;
+            box-shadow: 0 6px 14px rgba(0, 80, 200, 0.3);
+        }
+
+        .logo-text {
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0, 100, 255, 0.3);
+        }
+
+        .logo-text span {
+            color: #6ea8fe;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #b6cdf0;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.2s ease;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .nav-links a.active {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .btn-outline {
+            border: 1.5px solid #2d5f9e;
+            background: transparent;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            color: #b6cdf0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .btn-outline:hover {
+            background: rgba(45, 95, 158, 0.2);
+            border-color: #4a7ec0;
+            color: #ffffff;
+        }
+
+        /* ----- PAGE HEADER ----- */
+        .page-header {
+            margin: 1.5rem 0 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header h1 i {
+            color: #6ea8fe;
+            margin-right: 10px;
+        }
+
+        .page-header p {
+            color: #b8cef0;
+            font-size: 1.05rem;
+            max-width: 700px;
+        }
+
+        /* ----- SPEED TEST MAIN CARD ----- */
+        .speedtest-card {
+            background: rgba(15, 40, 75, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(70, 130, 210, 0.3);
+            border-radius: 32px;
+            padding: 2.5rem 2rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(100, 170, 255, 0.1);
+        }
+
+        /* Gauge / dial */
+        .gauge-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .gauge-wrap {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(135deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: #0e2a4a;
+            stroke-width: 18;
+            stroke-linecap: round;
+        }
+
+        .gauge-progress {
+            fill: none;
+            stroke: url(#gaugeGradient);
+            stroke-width: 18;
+            stroke-linecap: round;
+            stroke-dasharray: 534;
+            stroke-dashoffset: 140;
+            transition: stroke-dashoffset 0.6s ease;
+            filter: drop-shadow(0 0 10px rgba(70, 140, 255, 0.6));
+        }
+
+        .gauge-center {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .gauge-value {
+            font-size: 3.4rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        .gauge-unit {
+            font-size: 0.95rem;
+            color: #7d97c0;
+            font-weight: 500;
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .gauge-status {
+            font-size: 0.85rem;
+            color: #6ea8fe;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Metrics row */
+        .metrics-row {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .metric-box {
+            flex: 1 1 140px;
+            background: rgba(0, 30, 70, 0.5);
+            border-radius: 20px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            border: 1px solid rgba(70, 130, 200, 0.2);
+            transition: border-color 0.2s;
+        }
+
+        .metric-box:hover {
+            border-color: rgba(100, 170, 255, 0.4);
+        }
+
+        .metric-icon {
+            font-size: 1.2rem;
+            color: #6ea8fe;
+            margin-bottom: 0.4rem;
+        }
+
+        .metric-number {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .metric-number span {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #7d97c0;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: #8199c0;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 2px;
+        }
+
+        /* Test button */
+        .test-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(145deg, #1e5bb8, #15458c);
+            border: none;
+            padding: 0.9rem 2.4rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 8px 20px rgba(0, 70, 180, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            cursor: default;
+            letter-spacing: 0.2px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(0, 100, 255, 0.5);
+            background: linear-gradient(145deg, #2568cc, #1a4e9e);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1.5px solid #2d5f9e;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #d0e2ff;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(45, 95, 158, 0.15);
+            border-color: #4a7ec0;
+            color: #ffffff;
+        }
+
+        /* ----- LOWER GRID: details + history ----- */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        @media (max-width: 950px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .detail-card {
+            background: rgba(18, 45, 80, 0.5);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(70, 130, 200, 0.25);
+            border-radius: 24px;
+            padding: 1.6rem 1.8rem;
+            transition: all 0.25s ease;
+        }
+
+        .detail-card:hover {
+            border-color: rgba(100, 170, 255, 0.4);
+            background: rgba(25, 55, 100, 0.6);
+        }
+
+        .detail-card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .detail-card h3 i {
+            color: #6ea8fe;
+            font-size: 1rem;
+        }
+
+        .info-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.65rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.12);
+            font-size: 0.9rem;
+        }
+
+        .info-line:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #9bb6e0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-label i {
+            color: #6ea8fe;
+            width: 18px;
+            font-size: 0.85rem;
+        }
+
+        .info-value {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .info-value.good {
+            color: #8be28b;
+        }
+
+        .info-value.warn {
+            color: #ffb74d;
+        }
+
+        /* History table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .history-table th {
+            text-align: left;
+            color: #8199c0;
+            font-weight: 500;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.2);
+        }
+
+        .history-table td {
+            padding: 0.7rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.1);
+            color: #c2d6ff;
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table .good {
+            color: #8be28b;
+            font-weight: 600;
+        }
+
+        .history-table .warn {
+            color: #ffb74d;
+            font-weight: 600;
+        }
+
+        /* Quality badge */
+        .quality-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(76, 175, 80, 0.15);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            color: #8be28b;
+            padding: 0.3rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.8rem;
+        }
+
+        /* Footer */
+        .footer {
+            border-top: 1px solid rgba(70, 130, 200, 0.2);
+            padding: 1.8rem 0;
+            margin-top: auto;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 2rem;
+            font-size: 0.9rem;
+            color: #7d97c0;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: #9bb6e0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1.2rem;
+                align-items: flex-start;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            .page-header h1 {
+                font-size: 2rem;
+            }
+            .gauge-wrap {
+                width: 230px;
+                height: 230px;
+            }
+            .gauge-value {
+                font-size: 2.7rem;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 0 1.2rem;
+            }
+            .speedtest-card {
+                padding: 1.8rem 1.2rem;
+            }
+            .gauge-wrap {
+                width: 200px;
+                height: 200px;
+            }
+            .gauge-value {
+                font-size: 2.2rem;
+            }
+            .metric-number {
+                font-size: 1.4rem;
+            }
+            .detail-card {
+                padding: 1.3rem;
+            }
+            .footer {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="container">
+        <!-- NAVBAR -->
+        <header class="navbar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-wifi"></i></div>
+                <div class="logo-text">Inter<span>fix</span></div>
+            </div>
+            <div class="nav-links">
+                <a href="diagnose.html">Diagnose</a>
+                <a href="#">Fix guide</a>
+                <a href="speed-test.html" class="active">Speed test</a>
+                <a href="#">Support</a>
+                <div class="btn-outline">Sign in</div>
+            </div>
+        </header>
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Speed test</h1>
+            <p>Measure your real download and upload speeds, latency, and jitter. Get a full picture of your connection quality in seconds.</p>
+        </div>
+
+        <!-- SPEED TEST MAIN CARD -->
+        <div class="speedtest-card">
+            <!-- Gauge -->
+            <div class="gauge-section">
+                <div class="gauge-wrap">
+                    <svg class="gauge-svg" viewBox="0 0 200 200">
+                        <defs>
+                            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#1e5bb8" />
+                                <stop offset="60%" stop-color="#3a7bd5" />
+                                <stop offset="100%" stop-color="#6ea8fe" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="gauge-bg" cx="100" cy="100" r="85" />
+                        <circle class="gauge-progress" cx="100" cy="100" r="85" />
+                    </svg>
+                    <div class="gauge-center">
+                        <div class="gauge-value">92.4</div>
+                        <div class="gauge-unit">Mbps download</div>
+                        <div class="gauge-status"><i class="fas fa-check-circle" style="color:#4caf50;"></i> Excellent</div>
+                    </div>
+                </div>
+
+                <!-- Metrics row -->
+                <div class="metrics-row">
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-download"></i></div>
+                        <div class="metric-number">92.4 <span>Mbps</span></div>
+                        <div class="metric-label">Download</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-upload"></i></div>
+                        <div class="metric-number">38.2 <span>Mbps</span></div>
+                        <div class="metric-label">Upload</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-clock"></i></div>
+                        <div class="metric-number">12 <span>ms</span></div>
+                        <div class="metric-label">Latency</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-wave-square"></i></div>
+                        <div class="metric-number">3 <span>ms</span></div>
+                        <div class="metric-label">Jitter</div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="test-actions">
+                    <div class="btn-primary"><i class="fas fa-play"></i> Start test</div>
+                    <div class="btn-secondary"><i class="fas fa-redo-alt"></i> Test again</div>
+                    <div class="btn-secondary"><i class="fas fa-history"></i> Full history</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOWER GRID -->
+        <div class="details-grid">
+            <!-- Connection details -->
+            <div class="detail-card">
+                <h3><i class="fas fa-info-circle"></i> Connection details</h3>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-server"></i> ISP</span>
+                    <span class="info-value">Comcast Xfinity</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-map-marker-alt"></i> Test server</span>
+                    <span class="info-value">New York, US</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-network-wired"></i> Connection type</span>
+                    <span class="info-value">Ethernet · 1 Gbps</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-globe"></i> Public IP</span>
+                    <span class="info-value">203.0.113.42</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-shield-alt"></i> IP location</span>
+                    <span class="info-value">Newark, NJ</span>
+                </div>
+                <div class="info-line">
+                    <span class="info-label"><i class="fas fa-signal"></i> Connection quality</span>
+                    <span class="info-value good">Excellent · 98/100</span>
+                </div>
+                <div class="quality-badge"><i class="fas fa-medal"></i> Ready for 4K streaming & gaming</div>
+            </div>
+
+            <!-- Recent test history -->
+            <div class="detail-card">
+                <h3><i class="fas fa-history"></i> Recent tests</h3>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Down</th>
+                            <th>Up</th>
+                            <th>Ping</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Today, 14:32</td>
+                            <td class="good">92.4</td>
+                            <td class="good">38.2</td>
+                            <td class="good">12 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Today, 09:15</td>
+                            <td class="good">88.1</td>
+                            <td class="good">36.9</td>
+                            <td class="good">14 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Yesterday, 20:47</td>
+                            <td class="warn">54.3</td>
+                            <td class="warn">22.1</td>
+                            <td class="warn">48 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Yesterday, 08:02</td>
+                            <td class="good">91.0</td>
+                            <td class="good">37.5</td>
+                            <td class="good">11 ms</td>
+                        </tr>
+                        <tr>
+                            <td>2 days ago</td>
+                            <td class="good">94.2</td>
+                            <td class="good">39.0</td>
+                            <td class="good">10 ms</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Support</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
