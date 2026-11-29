@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interfix · Fix your internet</title>
-    <!-- Font Awesome for clean icons (optional but enhances visual) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
@@ -15,7 +14,7 @@
         }
 
         body {
-            background-color: #0a192f;  /* deep dark blue base */
+            background-color: #0a192f;
             color: #e2eafc;
             min-height: 100vh;
             display: flex;
@@ -23,7 +22,6 @@
             line-height: 1.5;
         }
 
-        /* subtle gradient overlay for depth */
         .bg-glow {
             position: fixed;
             top: 0;
@@ -134,6 +132,8 @@
             flex-wrap: wrap;
             gap: 3rem;
             padding: 3rem 0 2rem;
+            flex: 1;
+            align-items: center;
         }
 
         .hero-content {
@@ -182,7 +182,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 1rem;
-            margin-bottom: 3rem;
+            margin-bottom: 1rem;
         }
 
         .btn-primary {
@@ -233,30 +233,6 @@
             background: rgba(45, 95, 158, 0.15);
             border-color: #4a7ec0;
             color: #ffffff;
-        }
-
-        /* Stats mini */
-        .stats {
-            display: flex;
-            gap: 2rem;
-            margin-top: 1rem;
-        }
-
-        .stat-item {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .stat-number {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #ffffff;
-        }
-
-        .stat-label {
-            font-size: 0.85rem;
-            color: #8199c0;
-            letter-spacing: 0.3px;
         }
 
         /* Right visual — network card */
@@ -382,71 +358,16 @@
             color: #4caf50;
         }
 
-        /* ----- FEATURES / QUICK FIX SECTION ----- */
-        .features {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 2rem;
-            justify-content: space-between;
-            margin-top: 3rem;
-            margin-bottom: 3rem;
-        }
-
-        .feature-card {
-            background: rgba(18, 45, 80, 0.5);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(70, 130, 200, 0.2);
-            border-radius: 24px;
-            padding: 2rem 1.8rem;
-            flex: 1 1 200px;
-            transition: all 0.25s ease;
-            box-shadow: 0 15px 25px -10px rgba(0, 0, 0, 0.3);
-        }
-
-        .feature-card:hover {
-            border-color: rgba(100, 170, 255, 0.4);
-            background: rgba(25, 55, 100, 0.6);
-            transform: translateY(-4px);
-        }
-
-        .feature-icon {
-            background: #1e4b8a;
-            width: 52px;
-            height: 52px;
-            border-radius: 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.7rem;
-            color: #90c2ff;
-            margin-bottom: 1.5rem;
-            box-shadow: 0 8px 18px rgba(0, 80, 200, 0.25);
-        }
-
-        .feature-card h3 {
-            color: #ffffff;
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 0.75rem;
-            letter-spacing: -0.01em;
-        }
-
-        .feature-card p {
-            color: #a5bbdf;
-            font-size: 0.95rem;
-            line-height: 1.6;
-        }
-
-        /* ----- FOOTER ----- */
+        /* ----- FOOTER (minimal) ----- */
         .footer {
             border-top: 1px solid rgba(70, 130, 200, 0.2);
-            padding: 2rem 0 1.8rem;
+            padding: 1.8rem 0;
             margin-top: auto;
             display: flex;
-            justify-content: space-between;
+            justify-content: flex-end;
             align-items: center;
             flex-wrap: wrap;
-            gap: 1rem;
+            gap: 2rem;
             font-size: 0.9rem;
             color: #7d97c0;
         }
@@ -482,8 +403,9 @@
                 flex-wrap: wrap;
                 gap: 1rem;
             }
-            .stats {
-                gap: 1.5rem;
+            .hero {
+                padding: 2rem 0;
+                gap: 2rem;
             }
         }
 
@@ -504,8 +426,8 @@
             .card-network {
                 padding: 1.5rem;
             }
-            .feature-card {
-                padding: 1.5rem;
+            .footer {
+                justify-content: center;
             }
         }
     </style>
@@ -528,7 +450,7 @@
             </div>
         </header>
 
-        <!-- HERO MAIN -->
+        <!-- HERO MAIN (now fills the space, with no stats below) -->
         <section class="hero">
             <div class="hero-content">
                 <div class="hero-badge"><i class="fas fa-bolt" style="margin-right: 6px;"></i>Real‑time connection repair</div>
@@ -538,23 +460,10 @@
                     <div class="btn-primary"><i class="fas fa-stethoscope"></i> Diagnose now</div>
                     <div class="btn-secondary"><i class="fas fa-play"></i> See how it works</div>
                 </div>
-                <div class="stats">
-                    <div class="stat-item">
-                        <span class="stat-number">2.4M+</span>
-                        <span class="stat-label">issues fixed</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number">98%</span>
-                        <span class="stat-label">success rate</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number">12s</span>
-                        <span class="stat-label">avg. resolution</span>
-                    </div>
-                </div>
+                <!-- Stats removed -->
             </div>
 
-            <!-- Right visual: network health card -->
+            <!-- Right visual: network health card (intact) -->
             <div class="hero-visual">
                 <div class="card-network">
                     <div class="signal-header">
@@ -603,33 +512,8 @@
             </div>
         </section>
 
-        <!-- FEATURES / QUICK FIX CARDS -->
-        <div class="features">
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                <h3>One‑click fix</h3>
-                <p>Automatically flushes DNS, renews DHCP and resets the network stack.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fas fa-chart-simple"></i></div>
-                <h3>Deep diagnostics</h3>
-                <p>Identify signal drops, interference, and packet loss in real time.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fas fa-clock"></i></div>
-                <h3>24/7 assistance</h3>
-                <p>Guided fix wizards and live troubleshooting for any router or ISP.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon"><i class="fas fa-shield"></i></div>
-                <h3>Stable & private</h3>
-                <p>No data collected — all checks run locally on your device.</p>
-            </div>
-        </div>
-
-        <!-- FOOTER -->
+        <!-- FOOTER: only links, copyright and extra items removed -->
         <footer class="footer">
-            <div>© 2025 Interfix. All connections restored.</div>
             <div class="footer-links">
                 <a href="#">Privacy</a>
                 <a href="#">Terms</a>
