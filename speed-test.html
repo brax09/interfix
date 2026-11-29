@@ -316,7 +316,7 @@
             gap: 0.6rem;
             box-shadow: 0 8px 20px rgba(0, 70, 180, 0.4);
             transition: transform 0.15s ease, box-shadow 0.2s ease;
-            cursor: default;
+            cursor: pointer;
             letter-spacing: 0.2px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
@@ -325,6 +325,13 @@
             transform: translateY(-2px);
             box-shadow: 0 12px 26px rgba(0, 100, 255, 0.5);
             background: linear-gradient(145deg, #2568cc, #1a4e9e);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
 
         .btn-secondary {
@@ -339,13 +346,19 @@
             align-items: center;
             gap: 0.6rem;
             transition: all 0.2s ease;
-            cursor: default;
+            cursor: pointer;
         }
 
         .btn-secondary:hover {
             background: rgba(45, 95, 158, 0.15);
             border-color: #4a7ec0;
             color: #ffffff;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: transparent;
         }
 
         /* ----- LOWER GRID: details + history ----- */
@@ -561,6 +574,27 @@
                 justify-content: center;
             }
         }
+
+        /* Spinner / running state */
+        .running .gauge-progress {
+            animation: pulse 1.2s infinite alternate;
+        }
+        @keyframes pulse {
+            from { filter: drop-shadow(0 0 6px rgba(70, 140, 255, 0.4)); }
+            to   { filter: drop-shadow(0 0 18px rgba(70, 140, 255, 1)); }
+        }
+
+        .status-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(110, 168, 254, 0.3);
+            border-top-color: #6ea8fe;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -588,7 +622,7 @@
         </div>
 
         <!-- SPEED TEST MAIN CARD -->
-        <div class="speedtest-card">
+        <div class="speedtest-card" id="speedtestCard">
             <!-- Gauge -->
             <div class="gauge-section">
                 <div class="gauge-wrap">
@@ -601,12 +635,12 @@
                             </linearGradient>
                         </defs>
                         <circle class="gauge-bg" cx="100" cy="100" r="85" />
-                        <circle class="gauge-progress" cx="100" cy="100" r="85" />
+                        <circle class="gauge-progress" id="gaugeProgress" cx="100" cy="100" r="85" />
                     </svg>
                     <div class="gauge-center">
-                        <div class="gauge-value">92.4</div>
-                        <div class="gauge-unit">Mbps download</div>
-                        <div class="gauge-status"><i class="fas fa-check-circle" style="color:#4caf50;"></i> Excellent</div>
+                        <div class="gauge-value" id="gaugeValue">92.4</div>
+                        <div class="gauge-unit" id="gaugeUnit">Mbps download</div>
+                        <div class="gauge-status" id="gaugeStatus"><i class="fas fa-check-circle" style="color:#4caf50;"></i> Excellent</div>
                     </div>
                 </div>
 
@@ -614,31 +648,31 @@
                 <div class="metrics-row">
                     <div class="metric-box">
                         <div class="metric-icon"><i class="fas fa-download"></i></div>
-                        <div class="metric-number">92.4 <span>Mbps</span></div>
+                        <div class="metric-number" id="downloadMetric">92.4 <span>Mbps</span></div>
                         <div class="metric-label">Download</div>
                     </div>
                     <div class="metric-box">
                         <div class="metric-icon"><i class="fas fa-upload"></i></div>
-                        <div class="metric-number">38.2 <span>Mbps</span></div>
+                        <div class="metric-number" id="uploadMetric">38.2 <span>Mbps</span></div>
                         <div class="metric-label">Upload</div>
                     </div>
                     <div class="metric-box">
                         <div class="metric-icon"><i class="fas fa-clock"></i></div>
-                        <div class="metric-number">12 <span>ms</span></div>
+                        <div class="metric-number" id="latencyMetric">12 <span>ms</span></div>
                         <div class="metric-label">Latency</div>
                     </div>
                     <div class="metric-box">
                         <div class="metric-icon"><i class="fas fa-wave-square"></i></div>
-                        <div class="metric-number">3 <span>ms</span></div>
+                        <div class="metric-number" id="jitterMetric">3 <span>ms</span></div>
                         <div class="metric-label">Jitter</div>
                     </div>
                 </div>
 
                 <!-- Actions -->
                 <div class="test-actions">
-                    <div class="btn-primary"><i class="fas fa-play"></i> Start test</div>
-                    <div class="btn-secondary"><i class="fas fa-redo-alt"></i> Test again</div>
-                    <div class="btn-secondary"><i class="fas fa-history"></i> Full history</div>
+                    <button class="btn-primary" id="startTestBtn"><i class="fas fa-play"></i> Start test</button>
+                    <button class="btn-secondary" id="testAgainBtn" disabled><i class="fas fa-redo-alt"></i> Test again</button>
+                    <button class="btn-secondary" id="fullHistoryBtn"><i class="fas fa-history"></i> Full history</button>
                 </div>
             </div>
         </div>
@@ -650,11 +684,11 @@
                 <h3><i class="fas fa-info-circle"></i> Connection details</h3>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-server"></i> ISP</span>
-                    <span class="info-value">Comcast Xfinity</span>
+                    <span class="info-value" id="ispValue">Comcast Xfinity</span>
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-map-marker-alt"></i> Test server</span>
-                    <span class="info-value">New York, US</span>
+                    <span class="info-value" id="serverValue">New York, US</span>
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-network-wired"></i> Connection type</span>
@@ -662,7 +696,7 @@
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-globe"></i> Public IP</span>
-                    <span class="info-value">203.0.113.42</span>
+                    <span class="info-value" id="ipValue">203.0.113.42</span>
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-shield-alt"></i> IP location</span>
@@ -670,9 +704,9 @@
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-signal"></i> Connection quality</span>
-                    <span class="info-value good">Excellent · 98/100</span>
+                    <span class="info-value good" id="qualityValue">Excellent · 98/100</span>
                 </div>
-                <div class="quality-badge"><i class="fas fa-medal"></i> Ready for 4K streaming & gaming</div>
+                <div class="quality-badge" id="qualityBadge"><i class="fas fa-medal"></i> Ready for 4K streaming & gaming</div>
             </div>
 
             <!-- Recent test history -->
@@ -687,7 +721,7 @@
                             <th>Ping</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="historyBody">
                         <tr>
                             <td>Today, 14:32</td>
                             <td class="good">92.4</td>
@@ -732,5 +766,272 @@
             </div>
         </footer>
     </div>
+
+    <script>
+        (function() {
+            // ----- DOM elements -----
+            const startBtn = document.getElementById('startTestBtn');
+            const againBtn = document.getElementById('testAgainBtn');
+            const historyBtn = document.getElementById('fullHistoryBtn');
+            const gaugeProgress = document.getElementById('gaugeProgress');
+            const gaugeValue = document.getElementById('gaugeValue');
+            const gaugeUnit = document.getElementById('gaugeUnit');
+            const gaugeStatus = document.getElementById('gaugeStatus');
+            const downloadMetric = document.getElementById('downloadMetric');
+            const uploadMetric = document.getElementById('uploadMetric');
+            const latencyMetric = document.getElementById('latencyMetric');
+            const jitterMetric = document.getElementById('jitterMetric');
+            const historyBody = document.getElementById('historyBody');
+            const speedtestCard = document.getElementById('speedtestCard');
+            const qualityValue = document.getElementById('qualityValue');
+            const qualityBadge = document.getElementById('qualityBadge');
+            const ispValue = document.getElementById('ispValue');
+            const serverValue = document.getElementById('serverValue');
+            const ipValue = document.getElementById('ipValue');
+
+            // ----- State -----
+            let isRunning = false;
+            let animationFrame = null;
+            let testStartTime = null;
+
+            // Gauge constants: circle circumference = 2 * PI * r = 2 * 3.1416 * 85 ≈ 534
+            const CIRCUMFERENCE = 534;
+            const MIN_OFFSET = CIRCUMFERENCE; // empty
+            const MAX_OFFSET = 0;             // full
+
+            // Max values for gauge scaling (download speed max)
+            const GAUGE_MAX_MBPS = 200;
+
+            // ----- Helper: update gauge based on download speed (Mbps) -----
+            function setGauge(downloadMbps) {
+                // Map speed to fraction (cap at GAUGE_MAX_MBPS)
+                let fraction = Math.min(downloadMbps / GAUGE_MAX_MBPS, 1);
+                // stroke-dashoffset: 0 = full circle, circumference = empty
+                const offset = CIRCUMFERENCE * (1 - fraction);
+                gaugeProgress.style.strokeDashoffset = offset;
+                // Update numeric value inside gauge
+                gaugeValue.textContent = downloadMbps.toFixed(1);
+                gaugeUnit.textContent = 'Mbps download';
+            }
+
+            // ----- Helper: set gauge status text and color based on speed -----
+            function setGaugeStatus(speed) {
+                let statusText, statusColor, statusIcon;
+                if (speed >= 80) {
+                    statusText = 'Excellent';
+                    statusColor = '#4caf50';
+                    statusIcon = 'fa-check-circle';
+                } else if (speed >= 40) {
+                    statusText = 'Good';
+                    statusColor = '#8be28b';
+                    statusIcon = 'fa-check-circle';
+                } else if (speed >= 15) {
+                    statusText = 'Fair';
+                    statusColor = '#ffb74d';
+                    statusIcon = 'fa-exclamation-circle';
+                } else {
+                    statusText = 'Poor';
+                    statusColor = '#ff6b6b';
+                    statusIcon = 'fa-times-circle';
+                }
+                gaugeStatus.innerHTML = `<i class="fas ${statusIcon}" style="color:${statusColor};"></i> ${statusText}`;
+            }
+
+            // ----- Update metrics + gauge + history after test -----
+            function updateUI(result) {
+                const { download, upload, latency, jitter } = result;
+
+                // Gauge & big number
+                setGauge(download);
+                setGaugeStatus(download);
+
+                // Metrics boxes
+                downloadMetric.innerHTML = `${download.toFixed(1)} <span>Mbps</span>`;
+                uploadMetric.innerHTML = `${upload.toFixed(1)} <span>Mbps</span>`;
+                latencyMetric.innerHTML = `${Math.round(latency)} <span>ms</span>`;
+                jitterMetric.innerHTML = `${Math.round(jitter)} <span>ms</span>`;
+
+                // Quality rating (based on download + latency)
+                let score = Math.min(100, Math.round(
+                    (download / 1.5) * 0.6 + (100 - Math.min(latency, 100)) * 0.4
+                ));
+                score = Math.max(10, Math.min(100, score));
+                let qualityLabel = '';
+                let badgeClass = '';
+                let badgeText = '';
+                if (score >= 80) {
+                    qualityLabel = `Excellent · ${score}/100`;
+                    badgeText = 'Ready for 4K streaming & gaming';
+                } else if (score >= 50) {
+                    qualityLabel = `Good · ${score}/100`;
+                    badgeText = 'Suitable for HD streaming';
+                } else {
+                    qualityLabel = `Fair · ${score}/100`;
+                    badgeText = 'May struggle with HD streaming';
+                }
+                qualityValue.textContent = qualityLabel;
+                qualityValue.className = 'info-value ' + (score >= 70 ? 'good' : (score >= 45 ? 'warn' : ''));
+                qualityBadge.innerHTML = `<i class="fas fa-medal"></i> ${badgeText}`;
+
+                // Prepend new row to history table
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const dateStr = 'Today, ' + timeStr;
+                const newRow = document.createElement('tr');
+                const downClass = download >= 40 ? 'good' : 'warn';
+                const upClass = upload >= 15 ? 'good' : 'warn';
+                const pingClass = latency <= 30 ? 'good' : 'warn';
+                newRow.innerHTML = `
+                    <td>${dateStr}</td>
+                    <td class="${downClass}">${download.toFixed(1)}</td>
+                    <td class="${upClass}">${upload.toFixed(1)}</td>
+                    <td class="${pingClass}">${Math.round(latency)} ms</td>
+                `;
+                // Remove last row if more than 5
+                if (historyBody.children.length >= 5) {
+                    historyBody.removeChild(historyBody.lastElementChild);
+                }
+                historyBody.insertBefore(newRow, historyBody.firstChild);
+
+                // Enable test again button
+                againBtn.disabled = false;
+                startBtn.disabled = false;
+            }
+
+            // ----- Simulate network speed test (realistic values with randomness) -----
+            function runSpeedTest() {
+                if (isRunning) return;
+                isRunning = true;
+                startBtn.disabled = true;
+                againBtn.disabled = true;
+
+                // Add running class for animation
+                speedtestCard.classList.add('running');
+
+                // Set gauge status to "Testing..."
+                gaugeStatus.innerHTML = `<span class="status-spinner"></span> Testing...`;
+                gaugeUnit.textContent = 'Mbps download';
+                gaugeValue.textContent = '—';
+
+                // Reset metric placeholders
+                downloadMetric.innerHTML = `— <span>Mbps</span>`;
+                uploadMetric.innerHTML = `— <span>Mbps</span>`;
+                latencyMetric.innerHTML = `— <span>ms</span>`;
+                jitterMetric.innerHTML = `— <span>ms</span>`;
+
+                // Simulate test duration with progressive updates (2.8 seconds)
+                const startTime = performance.now();
+                const duration = 2800; // ms
+
+                // Generate realistic-ish results (slightly random but plausible)
+                // We'll simulate a download between 55-130 Mbps, upload 20-60, latency 8-45, jitter 1-12
+                const baseDownload = 50 + Math.random() * 80;  // 50 - 130
+                const baseUpload = 15 + Math.random() * 45;    // 15 - 60
+                const baseLatency = 8 + Math.random() * 32;    // 8 - 40
+                const baseJitter = 1 + Math.random() * 10;     // 1 - 11
+
+                // We'll show intermediate fake speeds to simulate progress
+                let lastUpdate = 0;
+                const updateInterval = 120; // ms
+
+                function animateTest(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+
+                    // Progressive fake download speed that climbs and stabilizes
+                    // Use easing: fast rise then settle
+                    let simulatedDownload;
+                    if (progress < 0.6) {
+                        // ramp up quickly
+                        simulatedDownload = baseDownload * (progress / 0.6) * 0.9 + Math.sin(progress * 15) * 2;
+                    } else {
+                        // settle with small fluctuations
+                        simulatedDownload = baseDownload + (Math.random() - 0.5) * 6;
+                    }
+                    simulatedDownload = Math.max(5, Math.min(simulatedDownload, 200));
+
+                    // Update gauge and metric only every ~120ms to avoid excessive repaint
+                    if (now - lastUpdate > updateInterval) {
+                        lastUpdate = now;
+                        gaugeValue.textContent = simulatedDownload.toFixed(1);
+                        setGauge(simulatedDownload);
+                        downloadMetric.innerHTML = `${simulatedDownload.toFixed(1)} <span>Mbps</span>`;
+                        // Also update upload/latency/jitter progressively
+                        const simUpload = baseUpload * Math.min(1, progress * 1.4) + (Math.random() - 0.5) * 2;
+                        const simLatency = baseLatency + (Math.random() - 0.5) * 4;
+                        const simJitter = baseJitter + (Math.random() - 0.5) * 2;
+                        uploadMetric.innerHTML = `${Math.max(1, simUpload).toFixed(1)} <span>Mbps</span>`;
+                        latencyMetric.innerHTML = `${Math.max(1, Math.round(simLatency))} <span>ms</span>`;
+                        jitterMetric.innerHTML = `${Math.max(1, Math.round(simJitter))} <span>ms</span>`;
+                    }
+
+                    if (progress < 1) {
+                        animationFrame = requestAnimationFrame(animateTest);
+                    } else {
+                        // Final results — add small randomization for final values
+                        const finalDownload = Math.round((baseDownload + (Math.random() - 0.5) * 3) * 10) / 10;
+                        const finalUpload = Math.round((baseUpload + (Math.random() - 0.5) * 3) * 10) / 10;
+                        const finalLatency = Math.round(baseLatency + (Math.random() - 0.5) * 3);
+                        const finalJitter = Math.round(baseJitter + (Math.random() - 0.5) * 2);
+
+                        // Ensure sensible values
+                        const result = {
+                            download: Math.max(5, Math.min(finalDownload, 180)),
+                            upload: Math.max(2, Math.min(finalUpload, 80)),
+                            latency: Math.max(4, Math.min(finalLatency, 80)),
+                            jitter: Math.max(1, Math.min(finalJitter, 20))
+                        };
+
+                        // Update UI with final result
+                        updateUI(result);
+
+                        // Clean up
+                        speedtestCard.classList.remove('running');
+                        isRunning = false;
+                        startBtn.disabled = false;
+                        againBtn.disabled = false;
+
+                        // Cancel any leftover animation frame
+                        if (animationFrame) {
+                            cancelAnimationFrame(animationFrame);
+                            animationFrame = null;
+                        }
+                    }
+                }
+
+                animationFrame = requestAnimationFrame(animateTest);
+            }
+
+            // ----- Initialize gauge with default values (matching static page) -----
+            function initializeGauge() {
+                // Default download 92.4 Mbps -> fraction = 92.4/200 = 0.462
+                const defaultSpeed = 92.4;
+                setGauge(defaultSpeed);
+                setGaugeStatus(defaultSpeed);
+                // Set progress offset after a tiny delay to trigger transition
+                setTimeout(() => {
+                    setGauge(defaultSpeed);
+                }, 10);
+            }
+
+            // ----- Event listeners -----
+            startBtn.addEventListener('click', runSpeedTest);
+
+            againBtn.addEventListener('click', function() {
+                if (!isRunning) {
+                    runSpeedTest();
+                }
+            });
+
+            historyBtn.addEventListener('click', function() {
+                alert('Full test history would open here.\n\nRecent tests are already shown in the table below.');
+            });
+
+            // Initialize gauge on load
+            initializeGauge();
+
+            // Optionally update random IP/ISP for realism? Keep static.
+        })();
+    </script>
 </body>
 </html>
