@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interfix · Home</title>
+    <title>Interfix · Speed test</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         * {
@@ -153,45 +153,160 @@
             max-width: 700px;
         }
 
-        /* ----- HOME HERO ----- */
-        .hero {
+        /* ----- SPEED TEST MAIN CARD ----- */
+        .speedtest-card {
             background: rgba(15, 40, 75, 0.65);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(70, 130, 210, 0.3);
             border-radius: 32px;
-            padding: 2.8rem 2.5rem;
+            padding: 2.5rem 2rem 2rem;
             margin-bottom: 2rem;
             box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(100, 170, 255, 0.1);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 2rem;
         }
 
-        .hero-text h2 {
-            font-size: 2rem;
+        /* Gauge / dial */
+        .gauge-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .gauge-wrap {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(135deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: #0e2a4a;
+            stroke-width: 18;
+            stroke-linecap: round;
+        }
+
+        .gauge-progress {
+            fill: none;
+            stroke: url(#gaugeGradient);
+            stroke-width: 18;
+            stroke-linecap: round;
+            stroke-dasharray: 534;
+            stroke-dashoffset: 140;
+            transition: stroke-dashoffset 0.6s ease;
+            filter: drop-shadow(0 0 10px rgba(70, 140, 255, 0.6));
+        }
+
+        .gauge-center {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .gauge-value {
+            font-size: 3.4rem;
             font-weight: 700;
             color: #ffffff;
-            margin-bottom: 0.6rem;
+            line-height: 1;
+            letter-spacing: -0.03em;
         }
 
-        .hero-text p {
-            color: #b8cef0;
-            max-width: 520px;
-            margin-bottom: 1.6rem;
+        .gauge-unit {
+            font-size: 0.95rem;
+            color: #7d97c0;
+            font-weight: 500;
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
         }
 
-        .hero-actions {
+        .gauge-status {
+            font-size: 0.85rem;
+            color: #6ea8fe;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        /* Metrics row */
+        .metrics-row {
             display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            width: 100%;
+        }
+
+        .metric-box {
+            flex: 1 1 140px;
+            background: rgba(0, 30, 70, 0.5);
+            border-radius: 20px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            border: 1px solid rgba(70, 130, 200, 0.2);
+            transition: border-color 0.2s;
+        }
+
+        .metric-box:hover {
+            border-color: rgba(100, 170, 255, 0.4);
+        }
+
+        .metric-icon {
+            font-size: 1.2rem;
+            color: #6ea8fe;
+            margin-bottom: 0.4rem;
+        }
+
+        .metric-number {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .metric-number span {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #7d97c0;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: #8199c0;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-top: 2px;
+        }
+
+        /* Test button */
+        .test-actions {
+            display: flex;
+            justify-content: center;
             gap: 1rem;
+            margin-top: 2rem;
             flex-wrap: wrap;
         }
 
         .btn-primary {
             background: linear-gradient(145deg, #1e5bb8, #15458c);
             border: none;
-            padding: 0.9rem 2rem;
+            padding: 0.9rem 2.4rem;
             border-radius: 50px;
             font-weight: 600;
             font-size: 1rem;
@@ -204,13 +319,19 @@
             cursor: pointer;
             letter-spacing: 0.2px;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            text-decoration: none;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
             box-shadow: 0 12px 26px rgba(0, 100, 255, 0.5);
             background: linear-gradient(145deg, #2568cc, #1a4e9e);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
         }
 
         .btn-secondary {
@@ -226,7 +347,6 @@
             gap: 0.6rem;
             transition: all 0.2s ease;
             cursor: pointer;
-            text-decoration: none;
         }
 
         .btn-secondary:hover {
@@ -235,87 +355,13 @@
             color: #ffffff;
         }
 
-        /* Hero right: last speed test */
-        .hero-stats {
-            background: rgba(0, 30, 70, 0.5);
-            border-radius: 24px;
-            border: 1px solid rgba(70, 130, 200, 0.25);
-            padding: 1.6rem 2rem;
-            min-width: 280px;
-            flex: 1;
-            max-width: 380px;
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: transparent;
         }
 
-        .hero-stats h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 1.2rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .hero-stats h3 i {
-            color: #6ea8fe;
-        }
-
-        .stat-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.55rem 0;
-            border-bottom: 1px solid rgba(70, 130, 200, 0.12);
-            font-size: 0.9rem;
-        }
-
-        .stat-row:last-of-type {
-            border-bottom: none;
-        }
-
-        .stat-label {
-            color: #9bb6e0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .stat-label i {
-            color: #6ea8fe;
-            width: 16px;
-            font-size: 0.8rem;
-        }
-
-        .stat-value {
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .stat-value.good {
-            color: #8be28b;
-        }
-
-        .stat-value.warn {
-            color: #ffb74d;
-        }
-
-        .last-test-time {
-            margin-top: 1rem;
-            padding-top: 0.9rem;
-            border-top: 1px solid rgba(70, 130, 200, 0.2);
-            font-size: 0.8rem;
-            color: #8199c0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .last-test-time i {
-            color: #6ea8fe;
-            font-size: 0.75rem;
-        }
-
-        /* ----- LOWER GRID ----- */
+        /* ----- LOWER GRID: details + history ----- */
         .details-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -326,14 +372,6 @@
         @media (max-width: 950px) {
             .details-grid {
                 grid-template-columns: 1fr;
-            }
-            .hero {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            .hero-stats {
-                max-width: 100%;
-                width: 100%;
             }
         }
 
@@ -405,6 +443,44 @@
             color: #ffb74d;
         }
 
+        /* History table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .history-table th {
+            text-align: left;
+            color: #8199c0;
+            font-weight: 500;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.2);
+        }
+
+        .history-table td {
+            padding: 0.7rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.1);
+            color: #c2d6ff;
+        }
+
+        .history-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .history-table .good {
+            color: #8be28b;
+            font-weight: 600;
+        }
+
+        .history-table .warn {
+            color: #ffb74d;
+            font-weight: 600;
+        }
+
         /* Quality badge */
         .quality-badge {
             display: inline-flex;
@@ -420,6 +496,23 @@
             margin-top: 0.8rem;
         }
 
+        /* Last speed test timestamp (in connection details) */
+        .last-test-time {
+            font-size: 0.8rem;
+            color: #8199c0;
+            margin-top: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-top: 1px solid rgba(70, 130, 200, 0.15);
+            padding-top: 0.8rem;
+        }
+
+        .last-test-time i {
+            color: #6ea8fe;
+            font-size: 0.75rem;
+        }
+
         /* Footer */
         .footer {
             border-top: 1px solid rgba(70, 130, 200, 0.2);
@@ -432,6 +525,21 @@
             gap: 2rem;
             font-size: 0.9rem;
             color: #7d97c0;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: #9bb6e0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
         }
 
         /* Responsive */
@@ -450,11 +558,12 @@
             .page-header h1 {
                 font-size: 2rem;
             }
-            .hero {
-                padding: 1.8rem 1.5rem;
+            .gauge-wrap {
+                width: 230px;
+                height: 230px;
             }
-            .hero-text h2 {
-                font-size: 1.6rem;
+            .gauge-value {
+                font-size: 2.7rem;
             }
         }
 
@@ -462,11 +571,18 @@
             .container {
                 padding: 0 1.2rem;
             }
-            .hero {
-                padding: 1.5rem 1.2rem;
+            .speedtest-card {
+                padding: 1.8rem 1.2rem;
             }
-            .hero-stats {
-                padding: 1.2rem 1.4rem;
+            .gauge-wrap {
+                width: 200px;
+                height: 200px;
+            }
+            .gauge-value {
+                font-size: 2.2rem;
+            }
+            .metric-number {
+                font-size: 1.4rem;
             }
             .detail-card {
                 padding: 1.3rem;
@@ -475,6 +591,27 @@
                 justify-content: center;
             }
         }
+
+        /* Spinner / running state */
+        .running .gauge-progress {
+            animation: pulse 1.2s infinite alternate;
+        }
+        @keyframes pulse {
+            from { filter: drop-shadow(0 0 6px rgba(70, 140, 255, 0.4)); }
+            to   { filter: drop-shadow(0 0 18px rgba(70, 140, 255, 1)); }
+        }
+
+        .status-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(110, 168, 254, 0.3);
+            border-top-color: #6ea8fe;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 6px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -489,7 +626,7 @@
             <div class="nav-links">
                 <a href="diagnose.html">Diagnose</a>
                 <a href="fix-guide.html">Fix guide</a>
-                <a href="speed-test.html">Speed test</a>
+                <a href="speed-test.html" class="active">Speed test</a>
                 <a href="#">Support</a>
                 <div class="btn-outline">Sign in</div>
             </div>
@@ -497,47 +634,62 @@
 
         <!-- PAGE HEADER -->
         <div class="page-header">
-            <h1><i class="fas fa-house-signal"></i> Welcome back</h1>
-            <p>Diagnose issues, run speed tests, and keep your connection healthy — all in one place.</p>
+            <h1><i class="fas fa-tachometer-alt"></i> Speed test</h1>
+            <p>Measure your real download and upload speeds, latency, and jitter. Get a full picture of your connection quality in seconds.</p>
         </div>
 
-        <!-- HERO -->
-        <div class="hero">
-            <div class="hero-text">
-                <h2>Your connection at a glance</h2>
-                <p>Run a quick diagnostic or test your speed to see how your network is performing right now.</p>
-                <div class="hero-actions">
-                    <a href="diagnose.html" class="btn-primary"><i class="fas fa-stethoscope"></i> Run diagnose</a>
-                    <a href="speed-test.html" class="btn-secondary"><i class="fas fa-tachometer-alt"></i> Speed test</a>
+        <!-- SPEED TEST MAIN CARD -->
+        <div class="speedtest-card" id="speedtestCard">
+            <!-- Gauge -->
+            <div class="gauge-section">
+                <div class="gauge-wrap">
+                    <svg class="gauge-svg" viewBox="0 0 200 200">
+                        <defs>
+                            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#1e5bb8" />
+                                <stop offset="60%" stop-color="#3a7bd5" />
+                                <stop offset="100%" stop-color="#6ea8fe" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="gauge-bg" cx="100" cy="100" r="85" />
+                        <circle class="gauge-progress" id="gaugeProgress" cx="100" cy="100" r="85" />
+                    </svg>
+                    <div class="gauge-center">
+                        <div class="gauge-value" id="gaugeValue">92.4</div>
+                        <div class="gauge-unit" id="gaugeUnit">Mbps download</div>
+                        <div class="gauge-status" id="gaugeStatus"><i class="fas fa-check-circle" style="color:#4caf50;"></i> Excellent</div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- LAST SPEED TEST SUMMARY (right side) -->
-            <div class="hero-stats" id="lastSpeedTestCard">
-                <h3><i class="fas fa-gauge-high"></i> Last speed test</h3>
-                <div class="stat-row">
-                    <span class="stat-label"><i class="fas fa-download"></i> Download</span>
-                    <span class="stat-value" id="lastDownload">92.4 Mbps</span>
+                <!-- Metrics row -->
+                <div class="metrics-row">
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-download"></i></div>
+                        <div class="metric-number" id="downloadMetric">92.4 <span>Mbps</span></div>
+                        <div class="metric-label">Download</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-upload"></i></div>
+                        <div class="metric-number" id="uploadMetric">38.2 <span>Mbps</span></div>
+                        <div class="metric-label">Upload</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-clock"></i></div>
+                        <div class="metric-number" id="latencyMetric">12 <span>ms</span></div>
+                        <div class="metric-label">Latency</div>
+                    </div>
+                    <div class="metric-box">
+                        <div class="metric-icon"><i class="fas fa-wave-square"></i></div>
+                        <div class="metric-number" id="jitterMetric">3 <span>ms</span></div>
+                        <div class="metric-label">Jitter</div>
+                    </div>
                 </div>
-                <div class="stat-row">
-                    <span class="stat-label"><i class="fas fa-upload"></i> Upload</span>
-                    <span class="stat-value" id="lastUpload">38.2 Mbps</span>
-                </div>
-                <div class="stat-row">
-                    <span class="stat-label"><i class="fas fa-clock"></i> Latency</span>
-                    <span class="stat-value" id="lastLatency">12 ms</span>
-                </div>
-                <div class="stat-row">
-                    <span class="stat-label"><i class="fas fa-wave-square"></i> Jitter</span>
-                    <span class="stat-value" id="lastJitter">3 ms</span>
-                </div>
-                <div class="stat-row">
-                    <span class="stat-label"><i class="fas fa-signal"></i> Quality</span>
-                    <span class="stat-value good" id="lastQuality">Excellent</span>
-                </div>
-                <!-- last speed test: date and time at bottom -->
-                <div class="last-test-time" id="lastTestTime">
-                    <i class="fas fa-calendar-alt"></i> Last speed test: Today, 14:32
+
+                <!-- Actions -->
+                <div class="test-actions">
+                    <button class="btn-primary" id="startTestBtn"><i class="fas fa-play"></i> Start test</button>
+                    <button class="btn-secondary" id="testAgainBtn" disabled><i class="fas fa-redo-alt"></i> Test again</button>
+                    <button class="btn-secondary" id="fullHistoryBtn"><i class="fas fa-history"></i> Full history</button>
                 </div>
             </div>
         </div>
@@ -549,11 +701,11 @@
                 <h3><i class="fas fa-info-circle"></i> Connection details</h3>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-server"></i> ISP</span>
-                    <span class="info-value">Comcast Xfinity</span>
+                    <span class="info-value" id="ispValue">Comcast Xfinity</span>
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-map-marker-alt"></i> Test server</span>
-                    <span class="info-value">New York, US</span>
+                    <span class="info-value" id="serverValue">New York, US</span>
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-network-wired"></i> Connection type</span>
@@ -561,7 +713,7 @@
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-globe"></i> Public IP</span>
-                    <span class="info-value">203.0.113.42</span>
+                    <span class="info-value" id="ipValue">203.0.113.42</span>
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-shield-alt"></i> IP location</span>
@@ -569,127 +721,313 @@
                 </div>
                 <div class="info-line">
                     <span class="info-label"><i class="fas fa-signal"></i> Connection quality</span>
-                    <span class="info-value good">Excellent · 98/100</span>
+                    <span class="info-value good" id="qualityValue">Excellent · 98/100</span>
                 </div>
-                <div class="quality-badge"><i class="fas fa-medal"></i> Ready for 4K streaming & gaming</div>
+                <div class="quality-badge" id="qualityBadge"><i class="fas fa-medal"></i> Ready for 4K streaming & gaming</div>
+                <div class="last-test-time" id="lastTestTime">
+                    <i class="fas fa-clock"></i> Last speed test: Today, 14:32
+                </div>
             </div>
 
-            <!-- Recent activity / tips -->
+            <!-- Recent test history -->
             <div class="detail-card">
-                <h3><i class="fas fa-lightbulb"></i> Quick tips</h3>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-router"></i> Router placement</span>
-                    <span class="info-value">Central, elevated</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-wifi"></i> Wi‑Fi band</span>
-                    <span class="info-value">5 GHz preferred</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-shield-halved"></i> Security</span>
-                    <span class="info-value good">WPA3 enabled</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-microchip"></i> Firmware</span>
-                    <span class="info-value">Up to date</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-users"></i> Devices connected</span>
-                    <span class="info-value">12</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-bolt"></i> Latency under load</span>
-                    <span class="info-value warn">+18 ms</span>
-                </div>
+                <h3><i class="fas fa-history"></i> Recent tests</h3>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Down</th>
+                            <th>Up</th>
+                            <th>Ping</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr>
+                            <td>Today, 14:32</td>
+                            <td class="good">92.4</td>
+                            <td class="good">38.2</td>
+                            <td class="good">12 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Today, 09:15</td>
+                            <td class="good">88.1</td>
+                            <td class="good">36.9</td>
+                            <td class="good">14 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Yesterday, 20:47</td>
+                            <td class="warn">54.3</td>
+                            <td class="warn">22.1</td>
+                            <td class="warn">48 ms</td>
+                        </tr>
+                        <tr>
+                            <td>Yesterday, 08:02</td>
+                            <td class="good">91.0</td>
+                            <td class="good">37.5</td>
+                            <td class="good">11 ms</td>
+                        </tr>
+                        <tr>
+                            <td>2 days ago</td>
+                            <td class="good">94.2</td>
+                            <td class="good">39.0</td>
+                            <td class="good">10 ms</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
 
         <!-- FOOTER -->
         <footer class="footer">
-            <!-- Privacy and Terms removed -->
+            <div class="footer-links">
+                <a href="#">Support</a>
+            </div>
         </footer>
     </div>
 
     <script>
         (function() {
-            // Read last speed test from localStorage (saved by speed-test.html)
-            const DEFAULT_TEST = {
-                download: 92.4,
-                upload: 38.2,
-                latency: 12,
-                jitter: 3,
-                quality: 'Excellent',
-                timestamp: Date.now() - 45 * 60 * 1000 // 45 minutes ago as fallback
-            };
+            // ----- DOM elements -----
+            const startBtn = document.getElementById('startTestBtn');
+            const againBtn = document.getElementById('testAgainBtn');
+            const historyBtn = document.getElementById('fullHistoryBtn');
+            const gaugeProgress = document.getElementById('gaugeProgress');
+            const gaugeValue = document.getElementById('gaugeValue');
+            const gaugeUnit = document.getElementById('gaugeUnit');
+            const gaugeStatus = document.getElementById('gaugeStatus');
+            const downloadMetric = document.getElementById('downloadMetric');
+            const uploadMetric = document.getElementById('uploadMetric');
+            const latencyMetric = document.getElementById('latencyMetric');
+            const jitterMetric = document.getElementById('jitterMetric');
+            const historyBody = document.getElementById('historyBody');
+            const speedtestCard = document.getElementById('speedtestCard');
+            const qualityValue = document.getElementById('qualityValue');
+            const qualityBadge = document.getElementById('qualityBadge');
+            const ispValue = document.getElementById('ispValue');
+            const serverValue = document.getElementById('serverValue');
+            const ipValue = document.getElementById('ipValue');
+            const lastTestTime = document.getElementById('lastTestTime');
 
-            function loadLastSpeedTest() {
-                try {
-                    const stored = localStorage.getItem('interfix_last_speed_test');
-                    if (stored) {
-                        const parsed = JSON.parse(stored);
-                        // Validate shape
-                        if (typeof parsed.download === 'number' && typeof parsed.upload === 'number') {
-                            return parsed;
-                        }
-                    }
-                } catch (e) {
-                    // ignore errors
-                }
-                return DEFAULT_TEST;
+            // ----- State -----
+            let isRunning = false;
+            let animationFrame = null;
+
+            // Gauge constants: circle circumference = 2 * PI * r = 2 * 3.1416 * 85 ≈ 534
+            const CIRCUMFERENCE = 534;
+
+            // Max value for gauge scaling (download speed max)
+            const GAUGE_MAX_MBPS = 200;
+
+            // ----- Helper: update gauge based on download speed (Mbps) -----
+            function setGauge(downloadMbps) {
+                let fraction = Math.min(downloadMbps / GAUGE_MAX_MBPS, 1);
+                const offset = CIRCUMFERENCE * (1 - fraction);
+                gaugeProgress.style.strokeDashoffset = offset;
+                gaugeValue.textContent = downloadMbps.toFixed(1);
+                gaugeUnit.textContent = 'Mbps download';
             }
 
-            function formatDateTime(timestamp) {
-                const d = new Date(timestamp);
-                const now = new Date();
-
-                const isToday = d.toDateString() === now.toDateString();
-
-                const yesterday = new Date(now);
-                yesterday.setDate(now.getDate() - 1);
-                const isYesterday = d.toDateString() === yesterday.toDateString();
-
-                const timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-                if (isToday) {
-                    return 'Today, ' + timeStr;
-                } else if (isYesterday) {
-                    return 'Yesterday, ' + timeStr;
+            // ----- Helper: set gauge status text and color based on speed -----
+            function setGaugeStatus(speed) {
+                let statusText, statusColor, statusIcon;
+                if (speed >= 80) {
+                    statusText = 'Excellent';
+                    statusColor = '#4caf50';
+                    statusIcon = 'fa-check-circle';
+                } else if (speed >= 40) {
+                    statusText = 'Good';
+                    statusColor = '#8be28b';
+                    statusIcon = 'fa-check-circle';
+                } else if (speed >= 15) {
+                    statusText = 'Fair';
+                    statusColor = '#ffb74d';
+                    statusIcon = 'fa-exclamation-circle';
                 } else {
-                    const dateStr = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-                    return dateStr + ', ' + timeStr;
+                    statusText = 'Poor';
+                    statusColor = '#ff6b6b';
+                    statusIcon = 'fa-times-circle';
                 }
+                gaugeStatus.innerHTML = `<i class="fas ${statusIcon}" style="color:${statusColor};"></i> ${statusText}`;
             }
 
-            function getQualityLabel(download, latency) {
-                // Simple quality heuristic based on download and latency
+            // ----- Helper: get formatted current date/time -----
+            function getCurrentTimeString() {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                return 'Today, ' + timeStr;
+            }
+
+            // ----- Update metrics + gauge + history after test -----
+            function updateUI(result) {
+                const { download, upload, latency, jitter } = result;
+
+                // Gauge & big number
+                setGauge(download);
+                setGaugeStatus(download);
+
+                // Metrics boxes
+                downloadMetric.innerHTML = `${download.toFixed(1)} <span>Mbps</span>`;
+                uploadMetric.innerHTML = `${upload.toFixed(1)} <span>Mbps</span>`;
+                latencyMetric.innerHTML = `${Math.round(latency)} <span>ms</span>`;
+                jitterMetric.innerHTML = `${Math.round(jitter)} <span>ms</span>`;
+
+                // Quality rating (based on download + latency)
                 let score = Math.min(100, Math.round(
                     (download / 1.5) * 0.6 + (100 - Math.min(latency, 100)) * 0.4
                 ));
                 score = Math.max(10, Math.min(100, score));
-                if (score >= 80) return { label: 'Excellent', cls: 'good' };
-                if (score >= 50) return { label: 'Good', cls: 'good' };
-                if (score >= 30) return { label: 'Fair', cls: 'warn' };
-                return { label: 'Poor', cls: 'warn' };
+                let qualityLabel = '';
+                let badgeText = '';
+                if (score >= 80) {
+                    qualityLabel = `Excellent · ${score}/100`;
+                    badgeText = 'Ready for 4K streaming & gaming';
+                } else if (score >= 50) {
+                    qualityLabel = `Good · ${score}/100`;
+                    badgeText = 'Suitable for HD streaming';
+                } else {
+                    qualityLabel = `Fair · ${score}/100`;
+                    badgeText = 'May struggle with HD streaming';
+                }
+                qualityValue.textContent = qualityLabel;
+                qualityValue.className = 'info-value ' + (score >= 70 ? 'good' : (score >= 45 ? 'warn' : ''));
+                qualityBadge.innerHTML = `<i class="fas fa-medal"></i> ${badgeText}`;
+
+                // Prepend new row to history table
+                const timeStr = getCurrentTimeString();
+                const newRow = document.createElement('tr');
+                const downClass = download >= 40 ? 'good' : 'warn';
+                const upClass = upload >= 15 ? 'good' : 'warn';
+                const pingClass = latency <= 30 ? 'good' : 'warn';
+                newRow.innerHTML = `
+                    <td>${timeStr}</td>
+                    <td class="${downClass}">${download.toFixed(1)}</td>
+                    <td class="${upClass}">${upload.toFixed(1)}</td>
+                    <td class="${pingClass}">${Math.round(latency)} ms</td>
+                `;
+                if (historyBody.children.length >= 5) {
+                    historyBody.removeChild(historyBody.lastElementChild);
+                }
+                historyBody.insertBefore(newRow, historyBody.firstChild);
+
+                // Update last speed test timestamp
+                lastTestTime.innerHTML = `<i class="fas fa-clock"></i> Last speed test: ${timeStr}`;
+
+                // Enable test again button
+                againBtn.disabled = false;
+                startBtn.disabled = false;
             }
 
-            function renderLastSpeedTest() {
-                const test = loadLastSpeedTest();
+            // ----- Simulate network speed test (realistic values with randomness) -----
+            function runSpeedTest() {
+                if (isRunning) return;
+                isRunning = true;
+                startBtn.disabled = true;
+                againBtn.disabled = true;
 
-                document.getElementById('lastDownload').textContent = test.download.toFixed(1) + ' Mbps';
-                document.getElementById('lastUpload').textContent = test.upload.toFixed(1) + ' Mbps';
-                document.getElementById('lastLatency').textContent = Math.round(test.latency) + ' ms';
-                document.getElementById('lastJitter').textContent = Math.round(test.jitter) + ' ms';
+                speedtestCard.classList.add('running');
 
-                const quality = getQualityLabel(test.download, test.latency);
-                const qualityEl = document.getElementById('lastQuality');
-                qualityEl.textContent = quality.label;
-                qualityEl.className = 'stat-value ' + quality.cls;
+                gaugeStatus.innerHTML = `<span class="status-spinner"></span> Testing...`;
+                gaugeUnit.textContent = 'Mbps download';
+                gaugeValue.textContent = '—';
 
-                document.getElementById('lastTestTime').innerHTML =
-                    '<i class="fas fa-calendar-alt"></i> Last speed test: ' + formatDateTime(test.timestamp);
+                downloadMetric.innerHTML = `— <span>Mbps</span>`;
+                uploadMetric.innerHTML = `— <span>Mbps</span>`;
+                latencyMetric.innerHTML = `— <span>ms</span>`;
+                jitterMetric.innerHTML = `— <span>ms</span>`;
+
+                const startTime = performance.now();
+                const duration = 2800;
+
+                const baseDownload = 50 + Math.random() * 80;
+                const baseUpload = 15 + Math.random() * 45;
+                const baseLatency = 8 + Math.random() * 32;
+                const baseJitter = 1 + Math.random() * 10;
+
+                let lastUpdate = 0;
+                const updateInterval = 120;
+
+                function animateTest(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+
+                    let simulatedDownload;
+                    if (progress < 0.6) {
+                        simulatedDownload = baseDownload * (progress / 0.6) * 0.9 + Math.sin(progress * 15) * 2;
+                    } else {
+                        simulatedDownload = baseDownload + (Math.random() - 0.5) * 6;
+                    }
+                    simulatedDownload = Math.max(5, Math.min(simulatedDownload, 200));
+
+                    if (now - lastUpdate > updateInterval) {
+                        lastUpdate = now;
+                        gaugeValue.textContent = simulatedDownload.toFixed(1);
+                        setGauge(simulatedDownload);
+                        downloadMetric.innerHTML = `${simulatedDownload.toFixed(1)} <span>Mbps</span>`;
+                        const simUpload = baseUpload * Math.min(1, progress * 1.4) + (Math.random() - 0.5) * 2;
+                        const simLatency = baseLatency + (Math.random() - 0.5) * 4;
+                        const simJitter = baseJitter + (Math.random() - 0.5) * 2;
+                        uploadMetric.innerHTML = `${Math.max(1, simUpload).toFixed(1)} <span>Mbps</span>`;
+                        latencyMetric.innerHTML = `${Math.max(1, Math.round(simLatency))} <span>ms</span>`;
+                        jitterMetric.innerHTML = `${Math.max(1, Math.round(simJitter))} <span>ms</span>`;
+                    }
+
+                    if (progress < 1) {
+                        animationFrame = requestAnimationFrame(animateTest);
+                    } else {
+                        const finalDownload = Math.round((baseDownload + (Math.random() - 0.5) * 3) * 10) / 10;
+                        const finalUpload = Math.round((baseUpload + (Math.random() - 0.5) * 3) * 10) / 10;
+                        const finalLatency = Math.round(baseLatency + (Math.random() - 0.5) * 3);
+                        const finalJitter = Math.round(baseJitter + (Math.random() - 0.5) * 2);
+
+                        const result = {
+                            download: Math.max(5, Math.min(finalDownload, 180)),
+                            upload: Math.max(2, Math.min(finalUpload, 80)),
+                            latency: Math.max(4, Math.min(finalLatency, 80)),
+                            jitter: Math.max(1, Math.min(finalJitter, 20))
+                        };
+
+                        updateUI(result);
+
+                        speedtestCard.classList.remove('running');
+                        isRunning = false;
+                        startBtn.disabled = false;
+                        againBtn.disabled = false;
+
+                        if (animationFrame) {
+                            cancelAnimationFrame(animationFrame);
+                            animationFrame = null;
+                        }
+                    }
+                }
+
+                animationFrame = requestAnimationFrame(animateTest);
             }
 
-            renderLastSpeedTest();
+            // ----- Initialize gauge with default values (matching static page) -----
+            function initializeGauge() {
+                const defaultSpeed = 92.4;
+                setGauge(defaultSpeed);
+                setGaugeStatus(defaultSpeed);
+                setTimeout(() => {
+                    setGauge(defaultSpeed);
+                }, 10);
+            }
+
+            // ----- Event listeners -----
+            startBtn.addEventListener('click', runSpeedTest);
+
+            againBtn.addEventListener('click', function() {
+                if (!isRunning) {
+                    runSpeedTest();
+                }
+            });
+
+            historyBtn.addEventListener('click', function() {
+                alert('Full test history would open here.\n\nRecent tests are already shown in the table below.');
+            });
+
+            // Initialize
+            initializeGauge();
         })();
     </script>
 </body>
