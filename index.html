@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interfix · Fix your internet</title>
+    <!-- Font Awesome for clean icons (optional but enhances visual) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0a192f;  /* deep dark blue base */
+            color: #e2eafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* subtle gradient overlay for depth */
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 20%, rgba(30, 80, 150, 0.25), transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* ----- HEADER / NAV ----- */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.8rem 0;
+            border-bottom: 1px solid rgba(70, 130, 200, 0.2);
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .logo-icon {
+            background: #1e4b8a;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #90c2ff;
+            font-size: 1.5rem;
+            box-shadow: 0 6px 14px rgba(0, 80, 200, 0.3);
+        }
+
+        .logo-text {
+            color: #ffffff;
+            text-shadow: 0 2px 8px rgba(0, 100, 255, 0.3);
+        }
+
+        .logo-text span {
+            color: #6ea8fe;
+            font-weight: 600;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #b6cdf0;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: color 0.2s ease;
+            letter-spacing: 0.2px;
+        }
+
+        .nav-links a:hover {
+            color: #ffffff;
+        }
+
+        .btn-outline {
+            border: 1.5px solid #2d5f9e;
+            background: transparent;
+            padding: 0.6rem 1.5rem;
+            border-radius: 40px;
+            color: #b6cdf0;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .btn-outline:hover {
+            background: rgba(45, 95, 158, 0.2);
+            border-color: #4a7ec0;
+            color: #ffffff;
+        }
+
+        /* ----- HERO SECTION ----- */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 3rem;
+            padding: 3rem 0 2rem;
+        }
+
+        .hero-content {
+            flex: 1 1 350px;
+        }
+
+        .hero-badge {
+            background: rgba(30, 75, 138, 0.5);
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            padding: 0.35rem 1rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #aac8ff;
+            border: 1px solid rgba(100, 160, 255, 0.3);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.2px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 1.2rem;
+        }
+
+        .hero h1 i {
+            color: #6ea8fe;
+            font-style: normal;
+            text-shadow: 0 0 20px rgba(70, 140, 255, 0.5);
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #b8cef0;
+            max-width: 540px;
+            margin-bottom: 2.5rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .btn-primary {
+            background: #1e5bb8;
+            background: linear-gradient(145deg, #1e5bb8, #15458c);
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 8px 20px rgba(0, 70, 180, 0.4);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            cursor: default;
+            letter-spacing: 0.2px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-primary i {
+            font-size: 1rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(0, 100, 255, 0.5);
+            background: linear-gradient(145deg, #2568cc, #1a4e9e);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1.5px solid #2d5f9e;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #d0e2ff;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(45, 95, 158, 0.15);
+            border-color: #4a7ec0;
+            color: #ffffff;
+        }
+
+        /* Stats mini */
+        .stats {
+            display: flex;
+            gap: 2rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #8199c0;
+            letter-spacing: 0.3px;
+        }
+
+        /* Right visual — network card */
+        .hero-visual {
+            flex: 1 1 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-network {
+            background: rgba(15, 40, 75, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(70, 130, 210, 0.3);
+            border-radius: 32px;
+            padding: 2rem 2rem 1.8rem;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(100, 170, 255, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card-network:hover {
+            transform: scale(1.01);
+            border-color: rgba(100, 170, 255, 0.5);
+        }
+
+        .signal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+        }
+
+        .signal-header span {
+            font-weight: 600;
+            color: #c2d6ff;
+            font-size: 0.95rem;
+        }
+
+        .signal-bars {
+            display: flex;
+            gap: 6px;
+            align-items: flex-end;
+        }
+
+        .signal-bars .bar {
+            width: 8px;
+            background: #2d5f9e;
+            border-radius: 4px;
+        }
+
+        .bar:nth-child(1) { height: 12px; }
+        .bar:nth-child(2) { height: 20px; }
+        .bar:nth-child(3) { height: 28px; }
+        .bar:nth-child(4) { height: 36px; background: #6ea8fe; box-shadow: 0 0 12px #3a7bd5; }
+        .bar:nth-child(5) { height: 44px; background: #2d5f9e; }
+
+        .network-line {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+            background: rgba(0, 30, 70, 0.5);
+            padding: 0.9rem 1.2rem;
+            border-radius: 18px;
+            border-left: 4px solid #3a7bd5;
+        }
+
+        .network-line i {
+            font-size: 1.2rem;
+            color: #6ea8fe;
+            width: 24px;
+        }
+
+        .network-line .label {
+            color: #9bb6e0;
+            font-size: 0.9rem;
+        }
+
+        .network-line .value {
+            color: #ffffff;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .speed-meter {
+            display: flex;
+            justify-content: space-between;
+            margin: 1.5rem 0 1.2rem;
+        }
+
+        .speed-item {
+            text-align: center;
+        }
+
+        .speed-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .speed-unit {
+            font-size: 0.75rem;
+            color: #7d97c0;
+        }
+
+        .ping-badge {
+            background: #0e2a4a;
+            border-radius: 40px;
+            padding: 0.6rem 1rem;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #9bb6e0;
+            border: 1px solid rgba(60, 120, 200, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ping-badge i {
+            color: #4caf50;
+        }
+
+        /* ----- FEATURES / QUICK FIX SECTION ----- */
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: space-between;
+            margin-top: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .feature-card {
+            background: rgba(18, 45, 80, 0.5);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(70, 130, 200, 0.2);
+            border-radius: 24px;
+            padding: 2rem 1.8rem;
+            flex: 1 1 200px;
+            transition: all 0.25s ease;
+            box-shadow: 0 15px 25px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .feature-card:hover {
+            border-color: rgba(100, 170, 255, 0.4);
+            background: rgba(25, 55, 100, 0.6);
+            transform: translateY(-4px);
+        }
+
+        .feature-icon {
+            background: #1e4b8a;
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            color: #90c2ff;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 18px rgba(0, 80, 200, 0.25);
+        }
+
+        .feature-card h3 {
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .feature-card p {
+            color: #a5bbdf;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ----- FOOTER ----- */
+        .footer {
+            border-top: 1px solid rgba(70, 130, 200, 0.2);
+            padding: 2rem 0 1.8rem;
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.9rem;
+            color: #7d97c0;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            color: #9bb6e0;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
+        }
+
+        /* Responsive */
+        @media (max-width: 800px) {
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+            .navbar {
+                flex-direction: column;
+                gap: 1.2rem;
+                align-items: flex-start;
+            }
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            .stats {
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 0 1.2rem;
+            }
+            .hero h1 {
+                font-size: 2.3rem;
+            }
+            .hero p {
+                font-size: 1rem;
+            }
+            .btn-primary, .btn-secondary {
+                padding: 0.75rem 1.5rem;
+                font-size: 0.9rem;
+            }
+            .card-network {
+                padding: 1.5rem;
+            }
+            .feature-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="container">
+        <!-- NAVBAR -->
+        <header class="navbar">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-wifi"></i></div>
+                <div class="logo-text">Inter<span>fix</span></div>
+            </div>
+            <div class="nav-links">
+                <a href="#">Diagnose</a>
+                <a href="#">Fix guide</a>
+                <a href="#">Speed test</a>
+                <a href="#">Support</a>
+                <div class="btn-outline">Sign in</div>
+            </div>
+        </header>
+
+        <!-- HERO MAIN -->
+        <section class="hero">
+            <div class="hero-content">
+                <div class="hero-badge"><i class="fas fa-bolt" style="margin-right: 6px;"></i>Real‑time connection repair</div>
+                <h1>Fix your internet <i>in seconds</i></h1>
+                <p>Interfix diagnoses and resolves connection drops, slow speeds, and DNS issues — all in one place. No more restart‑everything guesswork.</p>
+                <div class="cta-group">
+                    <div class="btn-primary"><i class="fas fa-stethoscope"></i> Diagnose now</div>
+                    <div class="btn-secondary"><i class="fas fa-play"></i> See how it works</div>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number">2.4M+</span>
+                        <span class="stat-label">issues fixed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">98%</span>
+                        <span class="stat-label">success rate</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">12s</span>
+                        <span class="stat-label">avg. resolution</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right visual: network health card -->
+            <div class="hero-visual">
+                <div class="card-network">
+                    <div class="signal-header">
+                        <span><i class="fas fa-chart-line" style="margin-right: 6px; color: #6ea8fe;"></i> Connection health</span>
+                        <div class="signal-bars">
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                            <div class="bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="network-line">
+                        <i class="fas fa-globe"></i>
+                        <span class="label">DNS response</span>
+                        <span class="value">24 ms</span>
+                    </div>
+                    <div class="network-line">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span class="label">Packet loss</span>
+                        <span class="value" style="color:#a0e0a0;">0.2%</span>
+                    </div>
+                    <div class="network-line">
+                        <i class="fas fa-shield-alt"></i>
+                        <span class="label">Gateway ping</span>
+                        <span class="value">8 ms</span>
+                    </div>
+
+                    <div class="speed-meter">
+                        <div class="speed-item">
+                            <div class="speed-value">92.4</div>
+                            <div class="speed-unit">Mbps down</div>
+                        </div>
+                        <div class="speed-item">
+                            <div class="speed-value">38.2</div>
+                            <div class="speed-unit">Mbps up</div>
+                        </div>
+                    </div>
+
+                    <div class="ping-badge">
+                        <i class="fas fa-check-circle" style="color: #4caf50;"></i> 
+                        <span>Interfix connected · No issues found</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES / QUICK FIX CARDS -->
+        <div class="features">
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                <h3>One‑click fix</h3>
+                <p>Automatically flushes DNS, renews DHCP and resets the network stack.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-chart-simple"></i></div>
+                <h3>Deep diagnostics</h3>
+                <p>Identify signal drops, interference, and packet loss in real time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-clock"></i></div>
+                <h3>24/7 assistance</h3>
+                <p>Guided fix wizards and live troubleshooting for any router or ISP.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i class="fas fa-shield"></i></div>
+                <h3>Stable & private</h3>
+                <p>No data collected — all checks run locally on your device.</p>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div>© 2025 Interfix. All connections restored.</div>
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Support</a>
+            </div>
+        </footer>
+    </div>
+</body>
+</html>
