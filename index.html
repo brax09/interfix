@@ -1,1001 +1,315 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Interfix · Speed test</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-
-        body {
-            background-color: #0a192f;
-            color: #e2eafc;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            line-height: 1.5;
-        }
-
-        .bg-glow {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 70% 20%, rgba(30, 80, 150, 0.25), transparent 60%);
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .container {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 2rem;
-            position: relative;
-            z-index: 1;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            width: 100%;
-        }
-
-        /* ----- HEADER / NAV ----- */
-        .navbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 1.8rem 0;
-            border-bottom: 1px solid rgba(70, 130, 200, 0.2);
-            margin-bottom: 1rem;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-size: 1.8rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .logo-icon {
-            background: #1e4b8a;
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #90c2ff;
-            font-size: 1.5rem;
-            box-shadow: 0 6px 14px rgba(0, 80, 200, 0.3);
-        }
-
-        .logo-text {
-            color: #ffffff;
-            text-shadow: 0 2px 8px rgba(0, 100, 255, 0.3);
-        }
-
-        .logo-text span {
-            color: #6ea8fe;
-            font-weight: 600;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2.2rem;
-            align-items: center;
-        }
-
-        .nav-links a {
-            color: #b6cdf0;
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 1rem;
-            transition: color 0.2s ease;
-            letter-spacing: 0.2px;
-        }
-
-        .nav-links a:hover {
-            color: #ffffff;
-        }
-
-        .nav-links a.active {
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .btn-outline {
-            border: 1.5px solid #2d5f9e;
-            background: transparent;
-            padding: 0.6rem 1.5rem;
-            border-radius: 40px;
-            color: #b6cdf0;
-            font-weight: 600;
-            font-size: 0.95rem;
-            transition: all 0.2s ease;
-            cursor: default;
-        }
-
-        .btn-outline:hover {
-            background: rgba(45, 95, 158, 0.2);
-            border-color: #4a7ec0;
-            color: #ffffff;
-        }
-
-        /* ----- PAGE HEADER ----- */
-        .page-header {
-            margin: 1.5rem 0 2rem;
-        }
-
-        .page-header h1 {
-            font-size: 2.4rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            color: #ffffff;
-            margin-bottom: 0.5rem;
-        }
-
-        .page-header h1 i {
-            color: #6ea8fe;
-            margin-right: 10px;
-        }
-
-        .page-header p {
-            color: #b8cef0;
-            font-size: 1.05rem;
-            max-width: 700px;
-        }
-
-        /* ----- SPEED TEST MAIN CARD ----- */
-        .speedtest-card {
-            background: rgba(15, 40, 75, 0.65);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(70, 130, 210, 0.3);
-            border-radius: 32px;
-            padding: 2.5rem 2rem 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 30px 40px -15px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(100, 170, 255, 0.1);
-        }
-
-        /* Gauge / dial */
-        .gauge-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 2rem;
-        }
-
-        .gauge-wrap {
-            position: relative;
-            width: 280px;
-            height: 280px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 0.5rem;
-        }
-
-        .gauge-svg {
-            width: 100%;
-            height: 100%;
-            transform: rotate(135deg);
-        }
-
-        .gauge-bg {
-            fill: none;
-            stroke: #0e2a4a;
-            stroke-width: 18;
-            stroke-linecap: round;
-        }
-
-        .gauge-progress {
-            fill: none;
-            stroke: url(#gaugeGradient);
-            stroke-width: 18;
-            stroke-linecap: round;
-            stroke-dasharray: 534;
-            stroke-dashoffset: 140;
-            transition: stroke-dashoffset 0.6s ease;
-            filter: drop-shadow(0 0 10px rgba(70, 140, 255, 0.6));
-        }
-
-        .gauge-center {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-        }
-
-        .gauge-value {
-            font-size: 3.4rem;
-            font-weight: 700;
-            color: #ffffff;
-            line-height: 1;
-            letter-spacing: -0.03em;
-        }
-
-        .gauge-unit {
-            font-size: 0.95rem;
-            color: #7d97c0;
-            font-weight: 500;
-            margin-top: 4px;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .gauge-status {
-            font-size: 0.85rem;
-            color: #6ea8fe;
-            margin-top: 6px;
-            font-weight: 500;
-        }
-
-        /* Metrics row */
-        .metrics-row {
-            display: flex;
-            justify-content: center;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-            margin-top: 1rem;
-            width: 100%;
-        }
-
-        .metric-box {
-            flex: 1 1 140px;
-            background: rgba(0, 30, 70, 0.5);
-            border-radius: 20px;
-            padding: 1.2rem 1rem;
-            text-align: center;
-            border: 1px solid rgba(70, 130, 200, 0.2);
-            transition: border-color 0.2s;
-        }
-
-        .metric-box:hover {
-            border-color: rgba(100, 170, 255, 0.4);
-        }
-
-        .metric-icon {
-            font-size: 1.2rem;
-            color: #6ea8fe;
-            margin-bottom: 0.4rem;
-        }
-
-        .metric-number {
-            font-size: 1.7rem;
-            font-weight: 700;
-            color: #ffffff;
-            line-height: 1.1;
-        }
-
-        .metric-number span {
-            font-size: 0.8rem;
-            font-weight: 400;
-            color: #7d97c0;
-        }
-
-        .metric-label {
-            font-size: 0.75rem;
-            color: #8199c0;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            margin-top: 2px;
-        }
-
-        /* Test button */
-        .test-actions {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-top: 2rem;
-            flex-wrap: wrap;
-        }
-
-        .btn-primary {
-            background: linear-gradient(145deg, #1e5bb8, #15458c);
-            border: none;
-            padding: 0.9rem 2.4rem;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 1rem;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            box-shadow: 0 8px 20px rgba(0, 70, 180, 0.4);
-            transition: transform 0.15s ease, box-shadow 0.2s ease;
-            cursor: pointer;
-            letter-spacing: 0.2px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 26px rgba(0, 100, 255, 0.5);
-            background: linear-gradient(145deg, #2568cc, #1a4e9e);
-        }
-
-        .btn-primary:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-        .btn-secondary {
-            background: transparent;
-            border: 1.5px solid #2d5f9e;
-            padding: 0.9rem 2rem;
-            border-radius: 50px;
-            font-weight: 600;
-            font-size: 1rem;
-            color: #d0e2ff;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .btn-secondary:hover {
-            background: rgba(45, 95, 158, 0.15);
-            border-color: #4a7ec0;
-            color: #ffffff;
-        }
-
-        .btn-secondary:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            background: transparent;
-        }
-
-        /* ----- LOWER GRID: details + history ----- */
-        .details-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-            margin-bottom: 2.5rem;
-        }
-
-        @media (max-width: 950px) {
-            .details-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .detail-card {
-            background: rgba(18, 45, 80, 0.5);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(70, 130, 200, 0.25);
-            border-radius: 24px;
-            padding: 1.6rem 1.8rem;
-            transition: all 0.25s ease;
-        }
-
-        .detail-card:hover {
-            border-color: rgba(100, 170, 255, 0.4);
-            background: rgba(25, 55, 100, 0.6);
-        }
-
-        .detail-card h3 {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .detail-card h3 i {
-            color: #6ea8fe;
-            font-size: 1rem;
-        }
-
-        .info-line {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0.65rem 0;
-            border-bottom: 1px solid rgba(70, 130, 200, 0.12);
-            font-size: 0.9rem;
-        }
-
-        .info-line:last-child {
-            border-bottom: none;
-        }
-
-        .info-label {
-            color: #9bb6e0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .info-label i {
-            color: #6ea8fe;
-            width: 18px;
-            font-size: 0.85rem;
-        }
-
-        .info-value {
-            color: #ffffff;
-            font-weight: 600;
-        }
-
-        .info-value.good {
-            color: #8be28b;
-        }
-
-        .info-value.warn {
-            color: #ffb74d;
-        }
-
-        /* History table */
-        .history-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-        }
-
-        .history-table th {
-            text-align: left;
-            color: #8199c0;
-            font-weight: 500;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding-bottom: 0.7rem;
-            border-bottom: 1px solid rgba(70, 130, 200, 0.2);
-        }
-
-        .history-table td {
-            padding: 0.7rem 0;
-            border-bottom: 1px solid rgba(70, 130, 200, 0.1);
-            color: #c2d6ff;
-        }
-
-        .history-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .history-table .good {
-            color: #8be28b;
-            font-weight: 600;
-        }
-
-        .history-table .warn {
-            color: #ffb74d;
-            font-weight: 600;
-        }
-
-        /* Quality badge */
-        .quality-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(76, 175, 80, 0.15);
-            border: 1px solid rgba(76, 175, 80, 0.3);
-            color: #8be28b;
-            padding: 0.3rem 0.9rem;
-            border-radius: 40px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-top: 0.8rem;
-        }
-
-        /* Footer */
-        .footer {
-            border-top: 1px solid rgba(70, 130, 200, 0.2);
-            padding: 1.8rem 0;
-            margin-top: auto;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 2rem;
-            font-size: 0.9rem;
-            color: #7d97c0;
-        }
-
-        .footer-links {
-            display: flex;
-            gap: 2rem;
-        }
-
-        .footer-links a {
-            color: #9bb6e0;
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .footer-links a:hover {
-            color: #ffffff;
-        }
-
-        /* Responsive */
-        @media (max-width: 800px) {
-            .navbar {
-                flex-direction: column;
-                gap: 1.2rem;
-                align-items: flex-start;
-            }
-            .nav-links {
-                width: 100%;
-                justify-content: space-between;
-                flex-wrap: wrap;
-                gap: 1rem;
-            }
-            .page-header h1 {
-                font-size: 2rem;
-            }
-            .gauge-wrap {
-                width: 230px;
-                height: 230px;
-            }
-            .gauge-value {
-                font-size: 2.7rem;
-            }
-        }
-
-        @media (max-width: 500px) {
-            .container {
-                padding: 0 1.2rem;
-            }
-            .speedtest-card {
-                padding: 1.8rem 1.2rem;
-            }
-            .gauge-wrap {
-                width: 200px;
-                height: 200px;
-            }
-            .gauge-value {
-                font-size: 2.2rem;
-            }
-            .metric-number {
-                font-size: 1.4rem;
-            }
-            .detail-card {
-                padding: 1.3rem;
-            }
-            .footer {
-                justify-content: center;
-            }
-        }
-
-        /* Spinner / running state */
-        .running .gauge-progress {
-            animation: pulse 1.2s infinite alternate;
-        }
-        @keyframes pulse {
-            from { filter: drop-shadow(0 0 6px rgba(70, 140, 255, 0.4)); }
-            to   { filter: drop-shadow(0 0 18px rgba(70, 140, 255, 1)); }
-        }
-
-        .status-spinner {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            border: 2px solid rgba(110, 168, 254, 0.3);
-            border-top-color: #6ea8fe;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-            margin-right: 6px;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08172b">
+  <meta name="description" content="Understand your internet connection with Interfix. Test your speed, check connection quality, and find practical ways to troubleshoot problems.">
+  <title>Interfix · Internet, made clearer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08172b;
+      --panel: rgba(16, 42, 76, .72);
+      --panel-solid: #102b4d;
+      --line: rgba(119, 169, 231, .17);
+      --text: #f4f8ff;
+      --muted: #a9bfdc;
+      --blue: #70adff;
+      --blue-strong: #347fe0;
+      --cyan: #83d8ff;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 76% 8%, rgba(40, 104, 190, .22), transparent 34rem),
+        radial-gradient(ellipse at 8% 54%, rgba(23, 87, 155, .13), transparent 32rem),
+        var(--bg);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .shell { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
+    .site-header {
+      min-height: 88px; display: flex; align-items: center; justify-content: space-between;
+      gap: 24px; border-bottom: 1px solid var(--line);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 1.55rem; font-weight: 800; letter-spacing: -.7px; }
+    .brand-mark {
+      width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px;
+      color: #a9d2ff; background: linear-gradient(145deg, #245da2, #15365f);
+      box-shadow: 0 7px 22px rgba(25, 103, 207, .24);
+    }
+    .brand-name span { color: var(--blue); }
+    .nav { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: .93rem; font-weight: 600; }
+    .nav a { transition: color .2s ease; }
+    .nav a:hover, .nav a:focus-visible { color: white; }
+    .nav .nav-cta { color: white; padding: 10px 18px; border: 1px solid rgba(112,173,255,.48); border-radius: 999px; }
+    .nav .nav-cta:hover { background: rgba(72,139,225,.16); }
+    .hero {
+      min-height: 590px; display: grid; grid-template-columns: 1.12fr .88fr;
+      align-items: center; gap: 54px; padding: 74px 0 82px;
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px; color: #a9d0ff;
+      border: 1px solid rgba(112,173,255,.25); background: rgba(31,85,148,.2);
+      padding: 7px 12px; border-radius: 999px; font-size: .78rem; font-weight: 700;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #71d6a1; box-shadow: 0 0 12px #71d6a1; }
+    h1 { max-width: 680px; margin: 22px 0 19px; font-size: clamp(2.8rem, 6vw, 5rem); line-height: 1.06; letter-spacing: -.065em; }
+    h1 .accent { color: var(--blue); }
+    .hero-copy { max-width: 570px; color: var(--muted); font-size: 1.12rem; line-height: 1.8; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 32px; }
+    .btn {
+      min-height: 50px; display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+      padding: 0 22px; border-radius: 999px; font-size: .94rem; font-weight: 700;
+      transition: transform .2s, box-shadow .2s, background .2s; border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: white; background: linear-gradient(135deg, #347fe0, #1e5bb0); box-shadow: 0 10px 26px rgba(24,94,190,.3); }
+    .btn-primary:hover { box-shadow: 0 14px 30px rgba(24,94,190,.42); }
+    .btn-quiet { color: #d6e7ff; border-color: rgba(125,173,232,.3); background: rgba(20,54,93,.3); }
+    .btn-quiet:hover { background: rgba(40,88,143,.38); }
+    .hero-note { margin-top: 19px; color: #7895b9; font-size: .8rem; }
+    .visual { position: relative; min-width: 0; }
+    .visual-glow { position: absolute; inset: 12% 8%; background: #1b65bb; opacity: .2; filter: blur(65px); border-radius: 50%; }
+    .connection-card {
+      position: relative; padding: 26px; border: 1px solid rgba(126,178,241,.25);
+      border-radius: 25px; background: linear-gradient(145deg, rgba(20,54,94,.9), rgba(10,31,57,.92));
+      box-shadow: 0 28px 75px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.06);
+      transform: rotate(1.2deg);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #b6cbe6; font-size: .82rem; }
+    .live-label { display: inline-flex; align-items: center; gap: 7px; color: #8be0b0; font-size: .75rem; font-weight: 700; }
+    .live-label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #6bd49a; }
+    .signal-art { height: 220px; display: grid; place-items: center; position: relative; }
+    .signal-ring { position: absolute; width: 178px; height: 178px; border: 1px solid rgba(112,173,255,.2); border-radius: 50%; }
+    .signal-ring:nth-child(2) { width: 135px; height: 135px; }
+    .signal-ring:nth-child(3) { width: 92px; height: 92px; }
+    .signal-core {
+      width: 62px; height: 62px; display: grid; place-items: center; border-radius: 20px;
+      color: #c5e2ff; background: linear-gradient(145deg, #2869b7, #163b68);
+      box-shadow: 0 0 45px rgba(79,157,255,.42);
+    }
+    .signal-core svg { width: 31px; height: 31px; }
+    .fake-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .fake-metric { padding: 13px 10px; border: 1px solid rgba(116,165,224,.13); border-radius: 13px; background: rgba(2,19,39,.35); }
+    .fake-metric strong { display: block; color: white; font-size: 1.12rem; }
+    .fake-metric span { color: #819cbe; font-size: .7rem; }
+    .visual-caption { position: absolute; right: -17px; bottom: 37px; padding: 12px 15px; border: 1px solid rgba(112,173,255,.27); border-radius: 13px; background: #15365d; color: #dcecff; font-size: .78rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+    .section { padding: 72px 0; }
+    .section-heading { max-width: 650px; margin-bottom: 30px; }
+    .section-kicker { color: var(--blue); font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin-top: 10px; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.045em; line-height: 1.15; }
+    .section-heading p { margin-top: 13px; color: var(--muted); }
+    .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .tool-card {
+      display: flex; flex-direction: column; min-height: 260px; padding: 27px;
+      border: 1px solid var(--line); border-radius: 21px; background: var(--panel);
+      transition: transform .22s, border-color .22s, background .22s;
+    }
+    .tool-card:hover { transform: translateY(-4px); border-color: rgba(112,173,255,.42); background: rgba(20,51,88,.86); }
+    .tool-icon { width: 47px; height: 47px; display: grid; place-items: center; border-radius: 14px; color: #a9d1ff; background: rgba(55,119,197,.2); }
+    .tool-icon svg { width: 23px; height: 23px; }
+    .tool-card h3 { margin-top: 20px; font-size: 1.2rem; }
+    .tool-card p { max-width: 470px; margin-top: 8px; color: var(--muted); font-size: .92rem; }
+    .tool-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 22px; color: #91c2ff; font-size: .9rem; font-weight: 700; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step { padding: 23px; border-top: 1px solid rgba(112,173,255,.36); background: linear-gradient(180deg, rgba(19,48,82,.52), transparent); }
+    .step-number { color: #75b2ff; font-size: .78rem; font-weight: 800; letter-spacing: .1em; }
+    .step h3 { margin-top: 13px; font-size: 1.05rem; }
+    .step p { margin-top: 8px; color: var(--muted); font-size: .88rem; }
+    .help-panel {
+      display: flex; justify-content: space-between; align-items: center; gap: 28px;
+      padding: 32px; border: 1px solid rgba(112,173,255,.24); border-radius: 22px;
+      background: linear-gradient(110deg, rgba(24,69,119,.7), rgba(14,39,69,.7));
+    }
+    .help-panel p { margin-top: 7px; color: var(--muted); font-size: .92rem; }
+    footer { margin-top: 35px; border-top: 1px solid var(--line); }
+    .footer-inner { min-height: 88px; display: flex; justify-content: space-between; align-items: center; gap: 18px; color: #7894b7; font-size: .8rem; }
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a:hover { color: white; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 45px; padding: 65px 0; }
+      .hero-copy { max-width: 650px; }
+      .visual { width: min(100%, 520px); margin: 0 auto; }
+      .nav { gap: 17px; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 34px, var(--max)); }
+      .site-header { min-height: 76px; flex-wrap: wrap; padding: 15px 0; }
+      .brand { font-size: 1.35rem; }
+      .brand-mark { width: 35px; height: 35px; }
+      .nav { width: 100%; justify-content: space-between; gap: 9px; font-size: .78rem; }
+      .nav .nav-cta { padding: 7px 11px; }
+      .hero { min-height: auto; padding: 55px 0 62px; }
+      h1 { font-size: clamp(2.65rem, 13vw, 4rem); }
+      .hero-copy { font-size: 1rem; }
+      .hero-actions { align-items: stretch; }
+      .hero-actions .btn { flex: 1 1 100%; }
+      .connection-card { padding: 19px; }
+      .signal-art { height: 190px; }
+      .signal-ring { width: 155px; height: 155px; }
+      .signal-ring:nth-child(2) { width: 119px; height: 119px; }
+      .signal-ring:nth-child(3) { width: 82px; height: 82px; }
+      .visual-caption { right: -4px; bottom: 26px; }
+      .section { padding: 55px 0; }
+      .tools-grid, .steps { grid-template-columns: 1fr; }
+      .tool-card { min-height: 235px; }
+      .help-panel { align-items: flex-start; flex-direction: column; padding: 25px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding: 22px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
 </head>
 <body>
-    <div class="bg-glow"></div>
-    <div class="container">
-        <!-- NAVBAR -->
-        <header class="navbar">
-            <div class="logo">
-                <div class="logo-icon"><i class="fas fa-wifi"></i></div>
-                <div class="logo-text">Inter<span>fix</span></div>
-            </div>
-            <div class="nav-links">
-                <a href="diagnose.html">Diagnose</a>
-                <a href="#">Fix guide</a>
-                <a href="index.html" class="active">Speed test</a>
-                <a href="#">Support</a>
-                <div class="btn-outline">Sign in</div>
-            </div>
-        </header>
+  <header class="shell site-header">
+    <a class="brand" href="index.html" aria-label="Interfix home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 8.8a14 14 0 0 1 19 0M5.8 12.2a9.2 9.2 0 0 1 12.4 0M9.2 15.7a4.2 4.2 0 0 1 5.6 0"/><path d="M12 20h.01"/></svg>
+      </span>
+      <span class="brand-name">Inter<span>fix</span></span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#tools">Tools</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#help">Help</a>
+      <a class="nav-cta" href="speed-test.html">Speed test <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
 
-        <!-- PAGE HEADER -->
-        <div class="page-header">
-            <h1><i class="fas fa-tachometer-alt"></i> Speed test</h1>
-            <p>Measure your real download and upload speeds, latency, and jitter. Get a full picture of your connection quality in seconds.</p>
+  <main>
+    <section class="shell hero">
+      <div>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Your connection, understood</div>
+        <h1>Make sense of your <span class="accent">internet.</span></h1>
+        <p class="hero-copy">A better connection starts with knowing what is going on. Check your internet speed, understand your connection, and find a clearer path to a fix.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="speed-test.html">
+            Run a speed test <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-quiet" href="diagnose.html">
+            Diagnose a problem <span aria-hidden="true">↗</span>
+          </a>
         </div>
+        <p class="hero-note">Simple tools. Clear results. Practical next steps.</p>
+      </div>
 
-        <!-- SPEED TEST MAIN CARD -->
-        <div class="speedtest-card" id="speedtestCard">
-            <!-- Gauge -->
-            <div class="gauge-section">
-                <div class="gauge-wrap">
-                    <svg class="gauge-svg" viewBox="0 0 200 200">
-                        <defs>
-                            <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#1e5bb8" />
-                                <stop offset="60%" stop-color="#3a7bd5" />
-                                <stop offset="100%" stop-color="#6ea8fe" />
-                            </linearGradient>
-                        </defs>
-                        <circle class="gauge-bg" cx="100" cy="100" r="85" />
-                        <circle class="gauge-progress" id="gaugeProgress" cx="100" cy="100" r="85" />
-                    </svg>
-                    <div class="gauge-center">
-                        <div class="gauge-value" id="gaugeValue">—</div>
-                        <div class="gauge-unit" id="gaugeUnit">Mbps download</div>
-                        <div class="gauge-status" id="gaugeStatus">Ready to test</div>
-                    </div>
-                </div>
-
-                <!-- Metrics row -->
-                <div class="metrics-row">
-                    <div class="metric-box">
-                        <div class="metric-icon"><i class="fas fa-download"></i></div>
-                        <div class="metric-number" id="downloadMetric">— <span>Mbps</span></div>
-                        <div class="metric-label">Download</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-icon"><i class="fas fa-upload"></i></div>
-                        <div class="metric-number" id="uploadMetric">— <span>Mbps</span></div>
-                        <div class="metric-label">Upload</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-icon"><i class="fas fa-clock"></i></div>
-                        <div class="metric-number" id="latencyMetric">— <span>ms</span></div>
-                        <div class="metric-label">Latency</div>
-                    </div>
-                    <div class="metric-box">
-                        <div class="metric-icon"><i class="fas fa-wave-square"></i></div>
-                        <div class="metric-number" id="jitterMetric">— <span>ms</span></div>
-                        <div class="metric-label">Jitter</div>
-                    </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="test-actions">
-                    <button class="btn-primary" id="startTestBtn"><i class="fas fa-play"></i> Start test</button>
-                    <button class="btn-secondary" id="testAgainBtn" disabled><i class="fas fa-redo-alt"></i> Test again</button>
-                    <button class="btn-secondary" id="fullHistoryBtn"><i class="fas fa-history"></i> Full history</button>
-                </div>
-            </div>
+      <div class="visual" aria-label="Illustration of a connected network">
+        <div class="visual-glow"></div>
+        <div class="connection-card">
+          <div class="card-top"><span>Connection overview</span><span class="live-label">Ready when you are</span></div>
+          <div class="signal-art" aria-hidden="true">
+            <span class="signal-ring"></span><span class="signal-ring"></span><span class="signal-ring"></span>
+            <span class="signal-core">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 8.8a14 14 0 0 1 19 0M5.8 12.2a9.2 9.2 0 0 1 12.4 0M9.2 15.7a4.2 4.2 0 0 1 5.6 0"/><path d="M12 20h.01"/></svg>
+            </span>
+          </div>
+          <div class="fake-metrics">
+            <div class="fake-metric"><strong>↓</strong><span>Download</span></div>
+            <div class="fake-metric"><strong>↑</strong><span>Upload</span></div>
+            <div class="fake-metric"><strong>◷</strong><span>Latency</span></div>
+          </div>
         </div>
+        <div class="visual-caption">Know your connection better</div>
+      </div>
+    </section>
 
-        <!-- LOWER GRID -->
-        <div class="details-grid">
-            <!-- Connection details -->
-            <div class="detail-card">
-                <h3><i class="fas fa-info-circle"></i> Connection details</h3>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-server"></i> ISP</span>
-                    <span class="info-value" id="ispValue">Not detected</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-map-marker-alt"></i> Test server</span>
-                    <span class="info-value" id="serverValue">Cloudflare network</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-network-wired"></i> Connection type</span>
-                    <span class="info-value" id="connectionValue">Browser connection</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-globe"></i> Public IP</span>
-                    <span class="info-value" id="ipValue">Not collected</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-shield-alt"></i> IP location</span>
-                    <span class="info-value" id="locationValue">Not detected</span>
-                </div>
-                <div class="info-line">
-                    <span class="info-label"><i class="fas fa-signal"></i> Connection quality</span>
-                    <span class="info-value" id="qualityValue">Not tested</span>
-                </div>
-                <div class="quality-badge" id="qualityBadge"><i class="fas fa-medal"></i> Run a test to assess your connection</div>
-            </div>
+    <section class="shell section" id="tools">
+      <div class="section-heading">
+        <div class="section-kicker">Explore Interfix</div>
+        <h2>The right tools to get started.</h2>
+        <p>Whether your internet feels slow or something simply is not working, start with a quick check.</p>
+      </div>
+      <div class="tools-grid">
+        <a class="tool-card" href="speed-test.html">
+          <span class="tool-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19a9 9 0 1 1 14.2 0"/><path d="M12 13l4-4"/><path d="M8 19h8"/></svg>
+          </span>
+          <h3>Internet speed test</h3>
+          <p>Measure download, upload, latency, and jitter to get a snapshot of how your connection is performing.</p>
+          <span class="tool-link">Test your connection <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="tool-card" href="diagnose.html">
+          <span class="tool-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-4.4 12.4c.8.7 1.4 1.5 1.5 2.6h5.8c.1-1.1.7-1.9 1.5-2.6A7 7 0 0 0 12 3Z"/><path d="M9.5 21h5M10 18h4"/></svg>
+          </span>
+          <h3>Connection diagnosis</h3>
+          <p>Work through common connection issues and narrow down what might be causing the problem.</p>
+          <span class="tool-link">Diagnose an issue <span aria-hidden="true">→</span></span>
+        </a>
+      </div>
+    </section>
 
-            <!-- Recent test history -->
-            <div class="detail-card">
-                <h3><i class="fas fa-history"></i> Recent tests</h3>
-                <table class="history-table">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Down</th>
-                            <th>Up</th>
-                            <th>Ping</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyBody"></tbody>
-                </table>
-            </div>
+    <section class="shell section" id="how-it-works">
+      <div class="section-heading">
+        <div class="section-kicker">A clearer process</div>
+        <h2>From “something feels off” to a next step.</h2>
+        <p>You do not need to be a networking expert to start understanding your connection.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <div class="step-number">01 / CHECK</div>
+          <h3>Take a look</h3>
+          <p>Run a speed test or open the diagnosis tool to get a better picture of the issue.</p>
+        </article>
+        <article class="step">
+          <div class="step-number">02 / UNDERSTAND</div>
+          <h3>Make sense of the results</h3>
+          <p>Use the measurements and checks to understand which parts of your connection may need attention.</p>
+        </article>
+        <article class="step">
+          <div class="step-number">03 / IMPROVE</div>
+          <h3>Choose your next step</h3>
+          <p>Use practical troubleshooting steps to work toward a more reliable connection.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="shell section" id="help">
+      <div class="help-panel">
+        <div>
+          <div class="section-kicker">Not sure where to begin?</div>
+          <h2>Start with a quick connection check.</h2>
+          <p>A speed test is a useful first step when pages load slowly, calls lag, or downloads take too long.</p>
         </div>
+        <a class="btn btn-primary" href="speed-test.html">Start speed test <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </main>
 
-        <!-- FOOTER -->
-        <footer class="footer">
-            <div class="footer-links">
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
-                <a href="#">Support</a>
-            </div>
-        </footer>
+  <footer>
+    <div class="shell footer-inner">
+      <a class="brand" href="index.html" aria-label="Interfix home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 8.8a14 14 0 0 1 19 0M5.8 12.2a9.2 9.2 0 0 1 12.4 0M9.2 15.7a4.2 4.2 0 0 1 5.6 0"/><path d="M12 20h.01"/></svg>
+        </span>
+        <span class="brand-name">Inter<span>fix</span></span>
+      </a>
+      <div class="footer-links">
+        <a href="speed-test.html">Speed test</a>
+        <a href="diagnose.html">Diagnose</a>
+        <a href="#help">Help</a>
+      </div>
+      <span>© <span id="year"></span> Interfix</span>
     </div>
-
-    <script>
-        (function() {
-            // ----- DOM elements -----
-            const startBtn = document.getElementById('startTestBtn');
-            const againBtn = document.getElementById('testAgainBtn');
-            const historyBtn = document.getElementById('fullHistoryBtn');
-            const gaugeProgress = document.getElementById('gaugeProgress');
-            const gaugeValue = document.getElementById('gaugeValue');
-            const gaugeUnit = document.getElementById('gaugeUnit');
-            const gaugeStatus = document.getElementById('gaugeStatus');
-            const downloadMetric = document.getElementById('downloadMetric');
-            const uploadMetric = document.getElementById('uploadMetric');
-            const latencyMetric = document.getElementById('latencyMetric');
-            const jitterMetric = document.getElementById('jitterMetric');
-            const historyBody = document.getElementById('historyBody');
-            const speedtestCard = document.getElementById('speedtestCard');
-            const qualityValue = document.getElementById('qualityValue');
-            const qualityBadge = document.getElementById('qualityBadge');
-            const ispValue = document.getElementById('ispValue');
-            const serverValue = document.getElementById('serverValue');
-            const ipValue = document.getElementById('ipValue');
-            const connectionValue = document.getElementById('connectionValue');
-            const locationValue = document.getElementById('locationValue');
-
-            // ----- State -----
-            let isRunning = false;
-            let latestResults = null;
-            // Deploy worker.js using the included README, then paste its URL below.
-            // Example: https://interfix-speed-test.YOUR-SUBDOMAIN.workers.dev
-            const TEST_BASE = 'https://interfix-speed-test.braxonshull.workers.dev';
-            const GAUGE_MAX_MBPS = 200;
-            const CIRCUMFERENCE = 534;
-
-            // ----- Helper: update gauge based on download speed (Mbps) -----
-            function setGauge(downloadMbps) {
-                const fraction = Math.min(downloadMbps / GAUGE_MAX_MBPS, 1);
-                gaugeProgress.style.strokeDashoffset = CIRCUMFERENCE * (1 - fraction);
-                gaugeValue.textContent = downloadMbps.toFixed(1);
-                gaugeUnit.textContent = 'Mbps download';
-            }
-
-            // ----- Helper: set gauge status text and color based on speed -----
-            function setGaugeStatus(speed) {
-                let statusText, statusColor, statusIcon;
-                if (speed >= 80) {
-                    statusText = 'Excellent';
-                    statusColor = '#4caf50';
-                    statusIcon = 'fa-check-circle';
-                } else if (speed >= 40) {
-                    statusText = 'Good';
-                    statusColor = '#8be28b';
-                    statusIcon = 'fa-check-circle';
-                } else if (speed >= 15) {
-                    statusText = 'Fair';
-                    statusColor = '#ffb74d';
-                    statusIcon = 'fa-exclamation-circle';
-                } else {
-                    statusText = 'Poor';
-                    statusColor = '#ff6b6b';
-                    statusIcon = 'fa-times-circle';
-                }
-                gaugeStatus.innerHTML = `<i class="fas ${statusIcon}" style="color:${statusColor};"></i> ${statusText}`;
-            }
-
-            // ----- Real network measurement helpers -----
-            function makeUrl(path) {
-                return `${TEST_BASE}${path.replace('/__down', '/api/down').replace('/__up', '/api/up')}${path.includes('?') ? '&' : '?'}cacheBust=${Date.now()}-${Math.random()}`;
-            }
-
-            async function measureLatency(samples = 8) {
-                const values = [];
-                for (let i = 0; i < samples; i++) {
-                    const start = performance.now();
-                    const response = await fetch(makeUrl('/__down?bytes=0'), {
-                        cache: 'no-store',
-                        mode: 'cors'
-                    });
-                    if (!response.ok) throw new Error('Latency test failed. Please try again.');
-                    await response.arrayBuffer();
-                    values.push(performance.now() - start);
-                }
-                const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-                const differences = values.slice(1).map((value, index) => Math.abs(value - values[index]));
-                const jitter = differences.length
-                    ? differences.reduce((sum, value) => sum + value, 0) / differences.length
-                    : 0;
-                return { latency: average, jitter };
-            }
-
-            async function measureDownload() {
-                const sizes = [1000000, 5000000, 10000000];
-                let totalBytes = 0;
-                const started = performance.now();
-                for (const size of sizes) {
-                    const response = await fetch(makeUrl(`/__down?bytes=${size}`), {
-                        cache: 'no-store',
-                        mode: 'cors'
-                    });
-                    if (!response.ok) throw new Error('Download test failed. Please try again.');
-                    const data = await response.arrayBuffer();
-                    totalBytes += data.byteLength;
-                }
-                const seconds = (performance.now() - started) / 1000;
-                return (totalBytes * 8) / seconds / 1000000;
-            }
-
-            async function measureUpload() {
-                const sizes = [1000000, 5000000];
-                let totalBytes = 0;
-                const started = performance.now();
-                for (const size of sizes) {
-                    const payload = new Uint8Array(size);
-                    crypto.getRandomValues(payload.subarray(0, Math.min(size, 65536)));
-                    const response = await fetch(makeUrl('/__up'), {
-                        method: 'POST',
-                        body: payload,
-                        cache: 'no-store',
-                        mode: 'cors'
-                    });
-                    if (!response.ok) throw new Error('Upload test failed. Please try again.');
-                    await response.arrayBuffer();
-                    totalBytes += size;
-                }
-                const seconds = (performance.now() - started) / 1000;
-                return (totalBytes * 8) / seconds / 1000000;
-            }
-
-            function updateConnectionDetails() {
-                const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-                if (connection) {
-                    const type = connection.type && connection.type !== 'unknown'
-                        ? connection.type
-                        : (connection.effectiveType || 'Browser-reported');
-                    connectionValue.textContent = connection.downlink
-                        ? `${type} · up to ${connection.downlink} Mbps (estimate)`
-                        : type;
-                } else {
-                    connectionValue.textContent = 'Not exposed by browser';
-                }
-                ispValue.textContent = 'Not provided by test server';
-                serverValue.textContent = 'Cloudflare speed test';
-                ipValue.textContent = 'Not collected';
-                locationValue.textContent = 'Not collected';
-            }
-
-            // ----- Update metrics + gauge + history after test -----
-            function updateUI(result) {
-                const { download, upload, latency, jitter } = result;
-                setGauge(download);
-                setGaugeStatus(download);
-                downloadMetric.innerHTML = `${download.toFixed(1)} <span>Mbps</span>`;
-                uploadMetric.innerHTML = `${upload.toFixed(1)} <span>Mbps</span>`;
-                latencyMetric.innerHTML = `${Math.round(latency)} <span>ms</span>`;
-                jitterMetric.innerHTML = `${Math.round(jitter)} <span>ms</span>`;
-
-                let score = Math.min(100, Math.round(
-                    (download / 1.5) * 0.6 + (100 - Math.min(latency, 100)) * 0.4
-                ));
-                score = Math.max(10, Math.min(100, score));
-                let qualityLabel = '';
-                let badgeText = '';
-                if (score >= 80) {
-                    qualityLabel = `Excellent · ${score}/100`;
-                    badgeText = 'Ready for 4K streaming & gaming';
-                } else if (score >= 50) {
-                    qualityLabel = `Good · ${score}/100`;
-                    badgeText = 'Suitable for HD streaming';
-                } else {
-                    qualityLabel = `Fair · ${score}/100`;
-                    badgeText = 'May struggle with HD streaming';
-                }
-                qualityValue.textContent = qualityLabel;
-                qualityValue.className = 'info-value ' + (score >= 70 ? 'good' : (score >= 45 ? 'warn' : ''));
-                qualityBadge.innerHTML = `<i class="fas fa-medal"></i> ${badgeText}`;
-
-                const now = new Date();
-                const dateStr = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
-                    ', ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                const newRow = document.createElement('tr');
-                const downClass = download >= 40 ? 'good' : 'warn';
-                const upClass = upload >= 15 ? 'good' : 'warn';
-                const pingClass = latency <= 30 ? 'good' : 'warn';
-                newRow.innerHTML = `
-                    <td>${dateStr}</td>
-                    <td class="${downClass}">${download.toFixed(1)}</td>
-                    <td class="${upClass}">${upload.toFixed(1)}</td>
-                    <td class="${pingClass}">${Math.round(latency)} ms</td>
-                `;
-                if (historyBody.children.length >= 5) {
-                    historyBody.removeChild(historyBody.lastElementChild);
-                }
-                historyBody.insertBefore(newRow, historyBody.firstChild);
-                latestResults = result;
-                againBtn.disabled = false;
-                startBtn.disabled = false;
-            }
-
-            // ----- Run an actual download, upload, latency and jitter test -----
-            async function runSpeedTest() {
-                if (isRunning) return;
-                isRunning = true;
-                startBtn.disabled = true;
-                againBtn.disabled = true;
-                speedtestCard.classList.add('running');
-                gaugeStatus.innerHTML = `<span class="status-spinner"></span> Measuring latency...`;
-                gaugeValue.textContent = '—';
-                gaugeUnit.textContent = 'Mbps download';
-                downloadMetric.innerHTML = `— <span>Mbps</span>`;
-                uploadMetric.innerHTML = `— <span>Mbps</span>`;
-                latencyMetric.innerHTML = `— <span>ms</span>`;
-                jitterMetric.innerHTML = `— <span>ms</span>`;
-                updateConnectionDetails();
-
-                try {
-                    if (!/^https:\/\//i.test(TEST_BASE)) {
-                        throw new Error('Speed test is not configured with a valid Worker URL.');
-                    }
-                    const ping = await measureLatency();
-                    latencyMetric.innerHTML = `${Math.round(ping.latency)} <span>ms</span>`;
-                    jitterMetric.innerHTML = `${Math.round(ping.jitter)} <span>ms</span>`;
-
-                    gaugeStatus.innerHTML = `<span class="status-spinner"></span> Measuring download...`;
-                    const download = await measureDownload();
-                    setGauge(download);
-                    downloadMetric.innerHTML = `${download.toFixed(1)} <span>Mbps</span>`;
-
-                    gaugeStatus.innerHTML = `<span class="status-spinner"></span> Measuring upload...`;
-                    const upload = await measureUpload();
-
-                    updateUI({
-                        download,
-                        upload,
-                        latency: ping.latency,
-                        jitter: ping.jitter
-                    });
-                } catch (error) {
-                    gaugeStatus.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#ffb74d;"></i> ${error.message || 'Test failed. Check your connection.'}`;
-                    gaugeValue.textContent = '—';
-                    gaugeUnit.textContent = 'Test incomplete';
-                    startBtn.disabled = false;
-                    againBtn.disabled = !latestResults;
-                } finally {
-                    speedtestCard.classList.remove('running');
-                    isRunning = false;
-                }
-            }
-
-            // ----- Event listeners -----
-            startBtn.addEventListener('click', runSpeedTest);
-            againBtn.addEventListener('click', runSpeedTest);
-            historyBtn.addEventListener('click', function() {
-                if (!historyBody.children.length) {
-                    alert('No tests have been completed in this session yet.');
-                } else {
-                    alert('Your completed tests are listed in Recent tests. History is kept for this page session only.');
-                }
-            });
-
-            updateConnectionDetails();
-        })();
-    </script>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
 </body>
 </html>
