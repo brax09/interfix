@@ -595,7 +595,7 @@
             margin-right: 6px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-    .nav-links a.active {background:#1e4b8a;padding:8px 14px;border-radius:12px;} .detail-card {min-width:0;overflow-x:auto;} .history-table td {padding-right:8px;} </style>
+    .nav-links a {padding:8px 14px;border-radius:12px;font-weight:600;} .nav-links a.active {background:#1e4b8a;} .gauge-svg {overflow:visible;} .gauge-wrap {width:320px;height:320px;max-width:100%;} @media(max-width:800px){.gauge-wrap{width:260px;height:260px}.nav-links{gap:0}} @media(max-width:500px){.gauge-wrap{width:220px;height:220px}.nav-links a{padding:8px 10px;font-size:.9rem}} .detail-card {min-width:0;overflow-x:auto;} .history-table td {padding-right:8px;} </style>
 </head>
 <body>
     <div class="bg-glow"></div>
@@ -668,7 +668,7 @@
                 <div class="test-actions">
                     <button class="btn-primary" id="startTestBtn"><i class="fas fa-play"></i> Start test</button>
                     <button class="btn-secondary" id="testAgainBtn" disabled><i class="fas fa-redo-alt"></i> Test again</button>
-                    <button class="btn-secondary" id="fullHistoryBtn"><i class="fas fa-history"></i> Full history</button>
+                    
                 </div>
             </div>
         </div>
@@ -731,7 +731,6 @@
             // ----- DOM elements -----
             const startBtn = document.getElementById('startTestBtn');
             const againBtn = document.getElementById('testAgainBtn');
-            const historyBtn = document.getElementById('fullHistoryBtn');
             const gaugeProgress = document.getElementById('gaugeProgress');
             const gaugeValue = document.getElementById('gaugeValue');
             const gaugeUnit = document.getElementById('gaugeUnit');
@@ -755,10 +754,9 @@
             let latestResults = null;
 function getHistory(){try{return JSON.parse(localStorage.getItem('interfix.speedHistory.v1')||'[]').filter(r=>r&&['download','upload','latency','jitter'].every(k=>Number.isFinite(r[k]))&&Number.isFinite(r.time));}catch{return [];}}
             let records=getHistory();
-            let showAll=false;
             function renderHistory(){
                 historyBody.replaceChildren();
-                for(const r of records.slice(0,showAll?100:5)){
+                for(const r of records.slice(0,5)){
                     const row=document.createElement('tr');
                     for(const value of [new Date(r.time).toLocaleString(),r.download.toFixed(1),r.upload.toFixed(1),Math.round(r.latency)+' ms',Math.round(r.jitter)+' ms']){
                         const cell=document.createElement('td');cell.textContent=value;row.append(cell);
@@ -977,7 +975,6 @@ function getHistory(){try{return JSON.parse(localStorage.getItem('interfix.speed
             // ----- Event listeners -----
             startBtn.addEventListener('click', runSpeedTest);
             againBtn.addEventListener('click', runSpeedTest);
-            historyBtn.addEventListener('click',()=>{showAll=!showAll;renderHistory();historyBtn.textContent=showAll?'Recent tests':'Full history';});
             renderHistory();
             updateConnectionDetails();
         })();
