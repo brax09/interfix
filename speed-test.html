@@ -595,7 +595,7 @@
             margin-right: 6px;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
-    </style>
+    .nav-links a.active {background:#1e4b8a;padding:8px 14px;border-radius:12px;} .detail-card {min-width:0;overflow-x:auto;} .history-table td {padding-right:8px;} </style>
 </head>
 <body>
     <div class="bg-glow"></div>
@@ -606,13 +606,9 @@
                 <div class="logo-icon"><i class="fas fa-wifi"></i></div>
                 <div class="logo-text">Inter<span>fix</span></div>
             </div>
-            <div class="nav-links">
-                <a href="diagnose.html">Diagnose</a>
-                <a href="#">Fix guide</a>
-                <a href="speed-test.html" class="active">Speed test</a>
-                <a href="#">Support</a>
-                <div class="btn-outline">Sign in</div>
-            </div>
+            <div class="nav-links"><a href="diagnose.html">Diagnose</a>
+<a href="speed-test.html" class="active" aria-current="page">Speed test</a>
+<a href="index.html">Home</a></div>
         </header>
 
         <!-- PAGE HEADER -->
@@ -718,7 +714,7 @@
                             <th>Date</th>
                             <th>Down</th>
                             <th>Up</th>
-                            <th>Ping</th>
+                            <th>Ping</th><th>Jitter</th>
                         </tr>
                     </thead>
                     <tbody id="historyBody"></tbody>
@@ -727,13 +723,7 @@
         </div>
 
         <!-- FOOTER -->
-        <footer class="footer">
-            <div class="footer-links">
-                <a href="#">Privacy</a>
-                <a href="#">Terms</a>
-                <a href="#">Support</a>
-            </div>
-        </footer>
+        
     </div>
 
     <script>
@@ -763,6 +753,21 @@
             // ----- State -----
             let isRunning = false;
             let latestResults = null;
+function getHistory(){try{return JSON.parse(localStorage.getItem('interfix.speedHistory.v1')||'[]').filter(r=>r&&['download','upload','latency','jitter'].every(k=>Number.isFinite(r[k]))&&Number.isFinite(r.time));}catch{return [];}}
+            let records=getHistory();
+            let showAll=false;
+            function renderHistory(){
+                historyBody.replaceChildren();
+                for(const r of records.slice(0,showAll?100:5)){
+                    const row=document.createElement('tr');
+                    for(const value of [new Date(r.time).toLocaleString(),r.download.toFixed(1),r.upload.toFixed(1),Math.round(r.latency)+' ms',Math.round(r.jitter)+' ms']){
+                        const cell=document.createElement('td');cell.textContent=value;row.append(cell);
+                    }historyBody.append(row);
+                }
+                if(!records.length){const row=historyBody.insertRow();const cell=row.insertCell();cell.colSpan=5;cell.textContent='No saved tests yet.';}
+            }
+            window.addEventListener('storage',()=>{records=getHistory();renderHistory();});
+
             // Deploy worker.js using the included README, then paste its URL below.
             // Example: https://interfix-speed-test.YOUR-SUBDOMAIN.workers.dev
             const TEST_BASE = 'https://interfix-speed-test.braxonshull.workers.dev';
@@ -911,23 +916,9 @@
                 qualityValue.className = 'info-value ' + (score >= 70 ? 'good' : (score >= 45 ? 'warn' : ''));
                 qualityBadge.innerHTML = `<i class="fas fa-medal"></i> ${badgeText}`;
 
-                const now = new Date();
-                const dateStr = now.toLocaleDateString([], { month: 'short', day: 'numeric' }) +
-                    ', ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                const newRow = document.createElement('tr');
-                const downClass = download >= 40 ? 'good' : 'warn';
-                const upClass = upload >= 15 ? 'good' : 'warn';
-                const pingClass = latency <= 30 ? 'good' : 'warn';
-                newRow.innerHTML = `
-                    <td>${dateStr}</td>
-                    <td class="${downClass}">${download.toFixed(1)}</td>
-                    <td class="${upClass}">${upload.toFixed(1)}</td>
-                    <td class="${pingClass}">${Math.round(latency)} ms</td>
-                `;
-                if (historyBody.children.length >= 5) {
-                    historyBody.removeChild(historyBody.lastElementChild);
-                }
-                historyBody.insertBefore(newRow, historyBody.firstChild);
+                records=[{...result,time:Date.now()},...getHistory()].slice(0,100);
+                try{localStorage.setItem('interfix.speedHistory.v1',JSON.stringify(records));}catch{gaugeStatus.textContent+=' · History could not be saved';}
+                renderHistory();
                 latestResults = result;
                 againBtn.disabled = false;
                 startBtn.disabled = false;
@@ -986,14 +977,8 @@
             // ----- Event listeners -----
             startBtn.addEventListener('click', runSpeedTest);
             againBtn.addEventListener('click', runSpeedTest);
-            historyBtn.addEventListener('click', function() {
-                if (!historyBody.children.length) {
-                    alert('No tests have been completed in this session yet.');
-                } else {
-                    alert('Your completed tests are listed in Recent tests. History is kept for this page session only.');
-                }
-            });
-
+            historyBtn.addEventListener('click',()=>{showAll=!showAll;renderHistory();historyBtn.textContent=showAll?'Recent tests':'Full history';});
+            renderHistory();
             updateConnectionDetails();
         })();
     </script>
