@@ -174,7 +174,7 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
-  </style>
+  .nav a.active {color:white; background:#1e4b8a;border-radius:12px;padding:8px 14px;} main {padding-bottom:40px;} </style>
 </head>
 <body>
   <header class="shell site-header">
@@ -184,12 +184,9 @@
       </span>
       <span class="brand-name">Inter<span>fix</span></span>
     </a>
-    <nav class="nav" aria-label="Main navigation">
-      <a href="#tools">Tools</a>
-      <a href="#how-it-works">How it works</a>
-      <a href="#help">Help</a>
-      <a class="nav-cta" href="speed-test.html">Speed test <span aria-hidden="true">↗</span></a>
-    </nav>
+    <nav class="nav" aria-label="Main navigation"><a href="diagnose.html">Diagnose</a>
+<a href="speed-test.html">Speed test</a>
+<a href="index.html" class="active" aria-current="page">Home</a></nav>
   </header>
 
   <main>
@@ -229,87 +226,15 @@
       </div>
     </section>
 
-    <section class="shell section" id="tools">
-      <div class="section-heading">
-        <div class="section-kicker">Explore Interfix</div>
-        <h2>The right tools to get started.</h2>
-        <p>Whether your internet feels slow or something simply is not working, start with a quick check.</p>
-      </div>
-      <div class="tools-grid">
-        <a class="tool-card" href="speed-test.html">
-          <span class="tool-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19a9 9 0 1 1 14.2 0"/><path d="M12 13l4-4"/><path d="M8 19h8"/></svg>
-          </span>
-          <h3>Internet speed test</h3>
-          <p>Measure download, upload, latency, and jitter to get a snapshot of how your connection is performing.</p>
-          <span class="tool-link">Test your connection <span aria-hidden="true">→</span></span>
-        </a>
-        <a class="tool-card" href="diagnose.html">
-          <span class="tool-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a7 7 0 0 0-4.4 12.4c.8.7 1.4 1.5 1.5 2.6h5.8c.1-1.1.7-1.9 1.5-2.6A7 7 0 0 0 12 3Z"/><path d="M9.5 21h5M10 18h4"/></svg>
-          </span>
-          <h3>Connection diagnosis</h3>
-          <p>Work through common connection issues and narrow down what might be causing the problem.</p>
-          <span class="tool-link">Diagnose an issue <span aria-hidden="true">→</span></span>
-        </a>
-      </div>
-    </section>
 
-    <section class="shell section" id="how-it-works">
-      <div class="section-heading">
-        <div class="section-kicker">A clearer process</div>
-        <h2>From “something feels off” to a next step.</h2>
-        <p>You do not need to be a networking expert to start understanding your connection.</p>
-      </div>
-      <div class="steps">
-        <article class="step">
-          <div class="step-number">01 / CHECK</div>
-          <h3>Take a look</h3>
-          <p>Run a speed test or open the diagnosis tool to get a better picture of the issue.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">02 / UNDERSTAND</div>
-          <h3>Make sense of the results</h3>
-          <p>Use the measurements and checks to understand which parts of your connection may need attention.</p>
-        </article>
-        <article class="step">
-          <div class="step-number">03 / IMPROVE</div>
-          <h3>Choose your next step</h3>
-          <p>Use practical troubleshooting steps to work toward a more reliable connection.</p>
-        </article>
-      </div>
-    </section>
 
-    <section class="shell section" id="help">
-      <div class="help-panel">
-        <div>
-          <div class="section-kicker">Not sure where to begin?</div>
-          <h2>Start with a quick connection check.</h2>
-          <p>A speed test is a useful first step when pages load slowly, calls lag, or downloads take too long.</p>
-        </div>
-        <a class="btn btn-primary" href="speed-test.html">Start speed test <span aria-hidden="true">→</span></a>
-      </div>
-    </section>
-  </main>
 
-  <footer>
-    <div class="shell footer-inner">
-      <a class="brand" href="index.html" aria-label="Interfix home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 8.8a14 14 0 0 1 19 0M5.8 12.2a9.2 9.2 0 0 1 12.4 0M9.2 15.7a4.2 4.2 0 0 1 5.6 0"/><path d="M12 20h.01"/></svg>
-        </span>
-        <span class="brand-name">Inter<span>fix</span></span>
-      </a>
-      <div class="footer-links">
-        <a href="speed-test.html">Speed test</a>
-        <a href="diagnose.html">Diagnose</a>
-        <a href="#help">Help</a>
-      </div>
-      <span>© <span id="year"></span> Interfix</span>
-    </div>
-  </footer>
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
+
+
+  <section class="shell section"><h2>Latest speed test</h2><p id="savedSummary" style="margin:16px 0;color:#b8cef0">No saved tests yet.</p><a class="btn btn-quiet" href="speed-test.html">View speed tests</a></section></main>
+
+  
+  <script>function getHistory(){try{return JSON.parse(localStorage.getItem('interfix.speedHistory.v1')||'[]').filter(r=>r&&['download','upload','latency','jitter'].every(k=>Number.isFinite(r[k]))&&Number.isFinite(r.time));}catch{return [];}}
+function showSaved(){const r=getHistory()[0];document.getElementById('savedSummary').textContent=r?`${r.download.toFixed(1)} Mbps down · ${r.upload.toFixed(1)} Mbps up · ${Math.round(r.latency)} ms latency · ${Math.round(r.jitter)} ms jitter — ${new Date(r.time).toLocaleString()}`:'No saved tests yet.';}showSaved();window.addEventListener('storage',showSaved);</script>
 </body>
 </html>
