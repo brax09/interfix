@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#08172b">
   <meta name="description" content="Understand your internet connection with Interfix. Test your speed, check connection quality, and find practical ways to troubleshoot problems.">
   <title>Interfix · Home</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  
+  
   <style>
     :root {
       color-scheme: dark;
@@ -39,22 +39,15 @@
     a { color: inherit; text-decoration: none; }
     button, a { -webkit-tap-highlight-color: transparent; }
     .shell { width: min(var(--max), calc(100% - 48px)); margin: 0 auto; }
-    .site-header {
-      min-height: 88px; display: flex; align-items: center; justify-content: space-between;
-      gap: 24px; border-bottom: 1px solid var(--line);
-    }
-    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 1.55rem; font-weight: 800; letter-spacing: -.7px; }
-    .brand-mark {
-      width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px;
-      color: #a9d2ff; background: linear-gradient(145deg, #245da2, #15365f);
-      box-shadow: 0 7px 22px rgba(25, 103, 207, .24);
-    }
-    .brand-name span { color: var(--blue); }
-    .nav { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: .93rem; font-weight: 600; }
-    .nav a { transition: color .2s ease; }
-    .nav a:hover, .nav a:focus-visible { color: white; }
-    .nav .nav-cta { color: white; padding: 10px 18px; border: 1px solid rgba(112,173,255,.48); border-radius: 999px; }
-    .nav .nav-cta:hover { background: rgba(72,139,225,.16); }
+
+
+
+
+
+
+
+
+
     .hero {
       min-height: 590px; display: grid; grid-template-columns: 1.12fr .88fr;
       align-items: center; gap: 54px; padding: 74px 0 82px;
@@ -80,7 +73,7 @@
     .btn-primary:hover { box-shadow: 0 14px 30px rgba(24,94,190,.42); }
     .btn-quiet { color: #d6e7ff; border-color: rgba(125,173,232,.3); background: rgba(20,54,93,.3); }
     .btn-quiet:hover { background: rgba(40,88,143,.38); }
-    .hero-note { margin-top: 19px; color: #7895b9; font-size: .8rem; }
+
     .visual { position: relative; min-width: 0; }
     .visual-glow { position: absolute; inset: 12% 8%; background: #1b65bb; opacity: .2; filter: blur(65px); border-radius: 50%; }
     .connection-card {
@@ -106,10 +99,10 @@
     .fake-metric { padding: 13px 10px; border: 1px solid rgba(116,165,224,.13); border-radius: 13px; background: rgba(2,19,39,.35); }
     .fake-metric strong { display: block; color: white; font-size: 1.12rem; }
     .fake-metric span { color: #819cbe; font-size: .7rem; }
-    .visual-caption { position: absolute; right: -17px; bottom: 37px; padding: 12px 15px; border: 1px solid rgba(112,173,255,.27); border-radius: 13px; background: #15365d; color: #dcecff; font-size: .78rem; font-weight: 600; box-shadow: 0 12px 30px rgba(0,0,0,.25); }
+
     .section { padding: 72px 0; }
     .section-heading { max-width: 650px; margin-bottom: 30px; }
-    .section-kicker { color: var(--blue); font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+
     h2 { margin-top: 10px; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.045em; line-height: 1.15; }
     .section-heading p { margin-top: 13px; color: var(--muted); }
     .tools-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
@@ -123,36 +116,32 @@
     .tool-icon svg { width: 23px; height: 23px; }
     .tool-card h3 { margin-top: 20px; font-size: 1.2rem; }
     .tool-card p { max-width: 470px; margin-top: 8px; color: var(--muted); font-size: .92rem; }
-    .tool-link { display: inline-flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 22px; color: #91c2ff; font-size: .9rem; font-weight: 700; }
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .step { padding: 23px; border-top: 1px solid rgba(112,173,255,.36); background: linear-gradient(180deg, rgba(19,48,82,.52), transparent); }
-    .step-number { color: #75b2ff; font-size: .78rem; font-weight: 800; letter-spacing: .1em; }
-    .step h3 { margin-top: 13px; font-size: 1.05rem; }
-    .step p { margin-top: 8px; color: var(--muted); font-size: .88rem; }
-    .help-panel {
-      display: flex; justify-content: space-between; align-items: center; gap: 28px;
-      padding: 32px; border: 1px solid rgba(112,173,255,.24); border-radius: 22px;
-      background: linear-gradient(110deg, rgba(24,69,119,.7), rgba(14,39,69,.7));
-    }
-    .help-panel p { margin-top: 7px; color: var(--muted); font-size: .92rem; }
-    footer { margin-top: 35px; border-top: 1px solid var(--line); }
-    .footer-inner { min-height: 88px; display: flex; justify-content: space-between; align-items: center; gap: 18px; color: #7894b7; font-size: .8rem; }
-    .footer-links { display: flex; gap: 22px; }
-    .footer-links a:hover { color: white; }
+
+
+
+
+
+
+
+
+
+
+
+
     :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
     @media (max-width: 820px) {
       .hero { grid-template-columns: 1fr; gap: 45px; padding: 65px 0; }
       .hero-copy { max-width: 650px; }
       .visual { width: min(100%, 520px); margin: 0 auto; }
-      .nav { gap: 17px; }
+
     }
     @media (max-width: 600px) {
       .shell { width: min(100% - 34px, var(--max)); }
-      .site-header { min-height: 76px; flex-wrap: wrap; padding: 15px 0; }
-      .brand { font-size: 1.35rem; }
-      .brand-mark { width: 35px; height: 35px; }
-      .nav { width: 100%; justify-content: space-between; gap: 9px; font-size: .78rem; }
-      .nav .nav-cta { padding: 7px 11px; }
+
+
+
+
+
       .hero { min-height: auto; padding: 55px 0 62px; }
       h1 { font-size: clamp(2.65rem, 13vw, 4rem); }
       .hero-copy { font-size: 1rem; }
@@ -163,19 +152,19 @@
       .signal-ring { width: 155px; height: 155px; }
       .signal-ring:nth-child(2) { width: 119px; height: 119px; }
       .signal-ring:nth-child(3) { width: 82px; height: 82px; }
-      .visual-caption { right: -4px; bottom: 26px; }
+
       .section { padding: 55px 0; }
       .tools-grid, .steps { grid-template-columns: 1fr; }
       .tool-card { min-height: 235px; }
-      .help-panel { align-items: flex-start; flex-direction: column; padding: 25px; }
-      .footer-inner { align-items: flex-start; flex-direction: column; justify-content: center; padding: 22px 0; }
+
+
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
-  .nav a.active {color:white; background:#1e4b8a;border-radius:12px;padding:8px 14px;} main {padding-bottom:40px;} </style>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+ main {padding-bottom:40px;} </style>
+
 <style>        .navbar {
             display: flex;
             justify-content: space-between;
@@ -264,26 +253,25 @@
             max-width: 700px;
         }
 
- .shell{width:min(1280px,100%);padding-left:2rem;padding-right:2rem;} .nav-links a{padding:8px 14px;border-radius:12px;font-weight:600;} .nav-links a.active{background:#1e4b8a;} .page-header h1{max-width:none;margin:0 0 .5rem;line-height:1.5;} .page-header h1 .accent{color:inherit;} @media(max-width:800px){.navbar{flex-direction:column;align-items:flex-start;gap:1.2rem}.nav-links{width:100%;justify-content:space-between;gap:0;flex-wrap:wrap}.page-header h1{font-size:2rem}} @media(max-width:500px){.shell{padding-left:1.2rem;padding-right:1.2rem}.nav-links a{padding:8px 10px;font-size:.9rem}} </style></head>
+ .shell{width:min(1280px,100%);padding-left:2rem;padding-right:2rem;} .nav-links a{padding:8px 14px;border-radius:12px;font-weight:600;} .nav-links a.active{background:#1e4b8a;} .page-header h1{max-width:none;margin:0 0 .5rem;line-height:1.5;} .page-header h1 .accent{color:inherit;} @media(max-width:800px){.navbar{flex-direction:column;align-items:flex-start;gap:1.2rem}.nav-links{width:100%;justify-content:space-between;gap:0;flex-wrap:wrap}.page-header h1{font-size:2rem}} @media(max-width:500px){.shell{padding-left:1.2rem;padding-right:1.2rem}.nav-links a{padding:8px 10px;font-size:.9rem}} </style><link rel="stylesheet" href="style.css"></head>
 <body>
   <div class="shell">        <header class="navbar">
             <div class="logo">
-                <div class="logo-icon"><i class="fas fa-wifi"></i></div>
+                <div class="logo-icon"><span aria-hidden="true">◉</span></div>
                 <div class="logo-text">Inter<span>fix</span></div>
             </div>
-            <div class="nav-links"><a href="diagnose.html">Diagnose</a>
+            <nav class="nav-links" aria-label="Main navigation"><a href="diagnose.html">Diagnose</a>
 <a href="speed-test.html">Speed test</a>
-<a href="index.html" class="active" aria-current="page">Home</a></div>
+<a href="index.html" class="active" aria-current="page">Home</a></nav>
         </header>
 
 </div>
 
   <main>
-    <section class="shell hero">
+    <div class="shell page-header"><h1>Make sense of your internet.</h1><p>Check your internet speed, understand your connection, and find a clearer path to a fix.</p></div><section class="shell hero">
       <div>
-        <div class="eyebrow"><span class="eyebrow-dot"></span> Your connection, understood</div>
-        <div class="page-header"><h1><i class="fas fa-home"></i> Make sense of your internet.</h1>
-        <p class="hero-copy">A better connection starts with knowing what is going on. Check your internet speed, understand your connection, and find a clearer path to a fix.</p></div>
+        
+        
         <div class="hero-actions">
           <a class="btn btn-primary" href="speed-test.html">
             Run a speed test <span aria-hidden="true">→</span>
@@ -306,10 +294,10 @@
             </span>
           </div>
           <div class="fake-metrics">
-            <div class="fake-metric"><strong>↓</strong><span>Download</span></div>
-            <div class="fake-metric"><strong>↑</strong><span>Upload</span></div>
-            <div class="fake-metric"><strong>◷</strong><span>Latency</span></div>
-          </div>
+            <div class="fake-metric"><strong id="homeDown">—</strong><span>Download</span></div>
+            <div class="fake-metric"><strong id="homeUp">—</strong><span>Upload</span></div>
+            <div class="fake-metric"><strong id="homePing">—</strong><span>Latency</span></div>
+          </div><p id="savedSummary" class="saved-summary">No saved tests yet.</p>
         </div>
         
       </div>
@@ -320,10 +308,9 @@
 
 
 
-  <section class="shell section"><h2>Latest speed test</h2><p id="savedSummary" style="margin:16px 0;color:#b8cef0">No saved tests yet.</p><a class="btn btn-quiet" href="speed-test.html">View speed tests</a></section></main>
+  </main>
 
   
-  <script>function getHistory(){try{return JSON.parse(localStorage.getItem('interfix.speedHistory.v1')||'[]').filter(r=>r&&['download','upload','latency','jitter'].every(k=>Number.isFinite(r[k]))&&Number.isFinite(r.time));}catch{return [];}}
-function showSaved(){const r=getHistory()[0];document.getElementById('savedSummary').textContent=r?`${r.download.toFixed(1)} Mbps down · ${r.upload.toFixed(1)} Mbps up · ${Math.round(r.latency)} ms latency · ${Math.round(r.jitter)} ms jitter — ${new Date(r.time).toLocaleString()}`:'No saved tests yet.';}showSaved();window.addEventListener('storage',showSaved);</script>
-</body>
+  
+<script src="common.js"></script></body>
 </html>

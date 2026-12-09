@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interfix · Speed test</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
     <style>
         * {
             margin: 0;
@@ -497,33 +497,10 @@
         }
 
         /* Footer */
-        .footer {
-            border-top: 1px solid rgba(70, 130, 200, 0.2);
-            padding: 1.8rem 0;
-            margin-top: auto;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 2rem;
-            font-size: 0.9rem;
-            color: #7d97c0;
-        }
 
-        .footer-links {
-            display: flex;
-            gap: 2rem;
-        }
 
-        .footer-links a {
-            color: #9bb6e0;
-            text-decoration: none;
-            transition: color 0.2s;
-        }
 
-        .footer-links a:hover {
-            color: #ffffff;
-        }
+
 
         /* Responsive */
         @media (max-width: 800px) {
@@ -570,9 +547,7 @@
             .detail-card {
                 padding: 1.3rem;
             }
-            .footer {
-                justify-content: center;
-            }
+
         }
 
         /* Spinner / running state */
@@ -596,24 +571,24 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
     .nav-links a {padding:8px 14px;border-radius:12px;font-weight:600;} .nav-links a.active {background:#1e4b8a;} .gauge-svg {overflow:visible;} .gauge-wrap {width:320px;height:320px;max-width:100%;} @media(max-width:800px){.gauge-wrap{width:260px;height:260px}.nav-links{gap:0}} @media(max-width:500px){.gauge-wrap{width:220px;height:220px}.nav-links a{padding:8px 10px;font-size:.9rem}} .detail-card {min-width:0;overflow-x:auto;} .history-table td {padding-right:8px;} </style>
-</head>
+<link rel="stylesheet" href="style.css"></head>
 <body>
     <div class="bg-glow"></div>
     <div class="container">
         <!-- NAVBAR -->
         <header class="navbar">
             <div class="logo">
-                <div class="logo-icon"><i class="fas fa-wifi"></i></div>
+                <div class="logo-icon"><span aria-hidden="true">◉</span></div>
                 <div class="logo-text">Inter<span>fix</span></div>
             </div>
-            <div class="nav-links"><a href="diagnose.html">Diagnose</a>
+            <nav class="nav-links" aria-label="Main navigation"><a href="diagnose.html">Diagnose</a>
 <a href="speed-test.html" class="active" aria-current="page">Speed test</a>
-<a href="index.html">Home</a></div>
+<a href="index.html">Home</a></nav>
         </header>
 
         <!-- PAGE HEADER -->
         <div class="page-header">
-            <h1><i class="fas fa-tachometer-alt"></i> Speed test</h1>
+            <h1>Speed test</h1>
             <p>Measure your real download and upload speeds, latency, and jitter. Get a full picture of your connection quality in seconds.</p>
         </div>
 
@@ -636,7 +611,7 @@
                     <div class="gauge-center">
                         <div class="gauge-value" id="gaugeValue">—</div>
                         <div class="gauge-unit" id="gaugeUnit">Mbps download</div>
-                        <div class="gauge-status" id="gaugeStatus">Ready to test</div>
+                        <div class="gauge-status" id="gaugeStatus" role="status">Ready to test</div><small id="gaugeScale"></small>
                     </div>
                 </div>
 
@@ -664,10 +639,10 @@
                     </div>
                 </div>
 
-                <!-- Actions -->
+                <label for="vpnTest">VPN status (optional)</label><select id="vpnTest"><option value="unknown">Not specified</option><option value="on">Connected</option><option value="off">Not connected</option></select><p class="saved-summary">Uses up to 80 MB per test. Latency is HTTP round-trip time, not ICMP ping.</p><!-- Actions -->
                 <div class="test-actions">
                     <button class="btn-primary" id="startTestBtn"><i class="fas fa-play"></i> Start test</button>
-                    <button class="btn-secondary" id="testAgainBtn" disabled><i class="fas fa-redo-alt"></i> Test again</button>
+                    
                     
                 </div>
             </div>
@@ -702,23 +677,23 @@
                     <span class="info-label"><i class="fas fa-signal"></i> Connection quality</span>
                     <span class="info-value" id="qualityValue">Not tested</span>
                 </div>
-                <div class="quality-badge" id="qualityBadge"><i class="fas fa-medal"></i> Run a test to assess your connection</div>
+                <button class="btn-secondary" id="detailsBtn">Check IP details (optional)</button><p class="saved-summary">IP details use the test server, if supported; not saved in history.</p><div class="quality-badge" id="qualityBadge"><i class="fas fa-medal"></i> Run a test to assess your connection</div>
             </div>
 
             <!-- Recent test history -->
             <div class="detail-card">
                 <h3><i class="fas fa-history"></i> Recent tests</h3>
-                <table class="history-table">
+                <div class="table-scroll"><table class="history-table">
                     <thead>
                         <tr>
                             <th>Date</th>
                             <th>Down</th>
                             <th>Up</th>
-                            <th>Ping</th><th>Jitter</th>
+                            <th>HTTP latency</th><th>Jitter</th>
                         </tr>
                     </thead>
                     <tbody id="historyBody"></tbody>
-                </table>
+                </table></div><button id="clearHistory" class="btn-secondary">Clear history</button>
             </div>
         </div>
 
@@ -726,258 +701,6 @@
         
     </div>
 
-    <script>
-        (function() {
-            // ----- DOM elements -----
-            const startBtn = document.getElementById('startTestBtn');
-            const againBtn = document.getElementById('testAgainBtn');
-            const gaugeProgress = document.getElementById('gaugeProgress');
-            const gaugeValue = document.getElementById('gaugeValue');
-            const gaugeUnit = document.getElementById('gaugeUnit');
-            const gaugeStatus = document.getElementById('gaugeStatus');
-            const downloadMetric = document.getElementById('downloadMetric');
-            const uploadMetric = document.getElementById('uploadMetric');
-            const latencyMetric = document.getElementById('latencyMetric');
-            const jitterMetric = document.getElementById('jitterMetric');
-            const historyBody = document.getElementById('historyBody');
-            const speedtestCard = document.getElementById('speedtestCard');
-            const qualityValue = document.getElementById('qualityValue');
-            const qualityBadge = document.getElementById('qualityBadge');
-            const ispValue = document.getElementById('ispValue');
-            const serverValue = document.getElementById('serverValue');
-            const ipValue = document.getElementById('ipValue');
-            const connectionValue = document.getElementById('connectionValue');
-            const locationValue = document.getElementById('locationValue');
-
-            // ----- State -----
-            let isRunning = false;
-            let latestResults = null;
-function getHistory(){try{return JSON.parse(localStorage.getItem('interfix.speedHistory.v1')||'[]').filter(r=>r&&['download','upload','latency','jitter'].every(k=>Number.isFinite(r[k]))&&Number.isFinite(r.time));}catch{return [];}}
-            let records=getHistory();
-            function renderHistory(){
-                historyBody.replaceChildren();
-                for(const r of records.slice(0,5)){
-                    const row=document.createElement('tr');
-                    for(const value of [new Date(r.time).toLocaleString(),r.download.toFixed(1),r.upload.toFixed(1),Math.round(r.latency)+' ms',Math.round(r.jitter)+' ms']){
-                        const cell=document.createElement('td');cell.textContent=value;row.append(cell);
-                    }historyBody.append(row);
-                }
-                if(!records.length){const row=historyBody.insertRow();const cell=row.insertCell();cell.colSpan=5;cell.textContent='No saved tests yet.';}
-            }
-            window.addEventListener('storage',()=>{records=getHistory();renderHistory();});
-
-            // Deploy worker.js using the included README, then paste its URL below.
-            // Example: https://interfix-speed-test.YOUR-SUBDOMAIN.workers.dev
-            const TEST_BASE = 'https://interfix-speed-test.braxonshull.workers.dev';
-            const GAUGE_MAX_MBPS = 200;
-            const CIRCUMFERENCE = 534;
-
-            // ----- Helper: update gauge based on download speed (Mbps) -----
-            function setGauge(downloadMbps) {
-                const fraction = Math.min(downloadMbps / GAUGE_MAX_MBPS, 1);
-                gaugeProgress.style.strokeDashoffset = CIRCUMFERENCE * (1 - fraction);
-                gaugeValue.textContent = downloadMbps.toFixed(1);
-                gaugeUnit.textContent = 'Mbps download';
-            }
-
-            // ----- Helper: set gauge status text and color based on speed -----
-            function setGaugeStatus(speed) {
-                let statusText, statusColor, statusIcon;
-                if (speed >= 80) {
-                    statusText = 'Excellent';
-                    statusColor = '#4caf50';
-                    statusIcon = 'fa-check-circle';
-                } else if (speed >= 40) {
-                    statusText = 'Good';
-                    statusColor = '#8be28b';
-                    statusIcon = 'fa-check-circle';
-                } else if (speed >= 15) {
-                    statusText = 'Fair';
-                    statusColor = '#ffb74d';
-                    statusIcon = 'fa-exclamation-circle';
-                } else {
-                    statusText = 'Poor';
-                    statusColor = '#ff6b6b';
-                    statusIcon = 'fa-times-circle';
-                }
-                gaugeStatus.innerHTML = `<i class="fas ${statusIcon}" style="color:${statusColor};"></i> ${statusText}`;
-            }
-
-            // ----- Real network measurement helpers -----
-            function makeUrl(path) {
-                return `${TEST_BASE}${path.replace('/__down', '/api/down').replace('/__up', '/api/up')}${path.includes('?') ? '&' : '?'}cacheBust=${Date.now()}-${Math.random()}`;
-            }
-
-            async function measureLatency(samples = 8) {
-                const values = [];
-                for (let i = 0; i < samples; i++) {
-                    const start = performance.now();
-                    const response = await fetch(makeUrl('/__down?bytes=0'), {
-                        cache: 'no-store',
-                        mode: 'cors'
-                    });
-                    if (!response.ok) throw new Error('Latency test failed. Please try again.');
-                    await response.arrayBuffer();
-                    values.push(performance.now() - start);
-                }
-                const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-                const differences = values.slice(1).map((value, index) => Math.abs(value - values[index]));
-                const jitter = differences.length
-                    ? differences.reduce((sum, value) => sum + value, 0) / differences.length
-                    : 0;
-                return { latency: average, jitter };
-            }
-
-            async function measureDownload() {
-                const sizes = [1000000, 5000000, 10000000];
-                let totalBytes = 0;
-                const started = performance.now();
-                for (const size of sizes) {
-                    const response = await fetch(makeUrl(`/__down?bytes=${size}`), {
-                        cache: 'no-store',
-                        mode: 'cors'
-                    });
-                    if (!response.ok) throw new Error('Download test failed. Please try again.');
-                    const data = await response.arrayBuffer();
-                    totalBytes += data.byteLength;
-                }
-                const seconds = (performance.now() - started) / 1000;
-                return (totalBytes * 8) / seconds / 1000000;
-            }
-
-            async function measureUpload() {
-                const sizes = [1000000, 5000000];
-                let totalBytes = 0;
-                const started = performance.now();
-                for (const size of sizes) {
-                    const payload = new Uint8Array(size);
-                    crypto.getRandomValues(payload.subarray(0, Math.min(size, 65536)));
-                    const response = await fetch(makeUrl('/__up'), {
-                        method: 'POST',
-                        body: payload,
-                        cache: 'no-store',
-                        mode: 'cors'
-                    });
-                    if (!response.ok) throw new Error('Upload test failed. Please try again.');
-                    await response.arrayBuffer();
-                    totalBytes += size;
-                }
-                const seconds = (performance.now() - started) / 1000;
-                return (totalBytes * 8) / seconds / 1000000;
-            }
-
-            function updateConnectionDetails() {
-                const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-                if (connection) {
-                    const type = connection.type && connection.type !== 'unknown'
-                        ? connection.type
-                        : (connection.effectiveType || 'Browser-reported');
-                    connectionValue.textContent = connection.downlink
-                        ? `${type} · up to ${connection.downlink} Mbps (estimate)`
-                        : type;
-                } else {
-                    connectionValue.textContent = 'Not exposed by browser';
-                }
-                ispValue.textContent = 'Not provided by test server';
-                serverValue.textContent = 'Cloudflare speed test';
-                ipValue.textContent = 'Not collected';
-                locationValue.textContent = 'Not collected';
-            }
-
-            // ----- Update metrics + gauge + history after test -----
-            function updateUI(result) {
-                const { download, upload, latency, jitter } = result;
-                setGauge(download);
-                setGaugeStatus(download);
-                downloadMetric.innerHTML = `${download.toFixed(1)} <span>Mbps</span>`;
-                uploadMetric.innerHTML = `${upload.toFixed(1)} <span>Mbps</span>`;
-                latencyMetric.innerHTML = `${Math.round(latency)} <span>ms</span>`;
-                jitterMetric.innerHTML = `${Math.round(jitter)} <span>ms</span>`;
-
-                let score = Math.min(100, Math.round(
-                    (download / 1.5) * 0.6 + (100 - Math.min(latency, 100)) * 0.4
-                ));
-                score = Math.max(10, Math.min(100, score));
-                let qualityLabel = '';
-                let badgeText = '';
-                if (score >= 80) {
-                    qualityLabel = `Excellent · ${score}/100`;
-                    badgeText = 'Ready for 4K streaming & gaming';
-                } else if (score >= 50) {
-                    qualityLabel = `Good · ${score}/100`;
-                    badgeText = 'Suitable for HD streaming';
-                } else {
-                    qualityLabel = `Fair · ${score}/100`;
-                    badgeText = 'May struggle with HD streaming';
-                }
-                qualityValue.textContent = qualityLabel;
-                qualityValue.className = 'info-value ' + (score >= 70 ? 'good' : (score >= 45 ? 'warn' : ''));
-                qualityBadge.innerHTML = `<i class="fas fa-medal"></i> ${badgeText}`;
-
-                records=[{...result,time:Date.now()},...getHistory()].slice(0,100);
-                try{localStorage.setItem('interfix.speedHistory.v1',JSON.stringify(records));}catch{gaugeStatus.textContent+=' · History could not be saved';}
-                renderHistory();
-                latestResults = result;
-                againBtn.disabled = false;
-                startBtn.disabled = false;
-            }
-
-            // ----- Run an actual download, upload, latency and jitter test -----
-            async function runSpeedTest() {
-                if (isRunning) return;
-                isRunning = true;
-                startBtn.disabled = true;
-                againBtn.disabled = true;
-                speedtestCard.classList.add('running');
-                gaugeStatus.innerHTML = `<span class="status-spinner"></span> Measuring latency...`;
-                gaugeValue.textContent = '—';
-                gaugeUnit.textContent = 'Mbps download';
-                downloadMetric.innerHTML = `— <span>Mbps</span>`;
-                uploadMetric.innerHTML = `— <span>Mbps</span>`;
-                latencyMetric.innerHTML = `— <span>ms</span>`;
-                jitterMetric.innerHTML = `— <span>ms</span>`;
-                updateConnectionDetails();
-
-                try {
-                    if (!/^https:\/\//i.test(TEST_BASE)) {
-                        throw new Error('Speed test is not configured with a valid Worker URL.');
-                    }
-                    const ping = await measureLatency();
-                    latencyMetric.innerHTML = `${Math.round(ping.latency)} <span>ms</span>`;
-                    jitterMetric.innerHTML = `${Math.round(ping.jitter)} <span>ms</span>`;
-
-                    gaugeStatus.innerHTML = `<span class="status-spinner"></span> Measuring download...`;
-                    const download = await measureDownload();
-                    setGauge(download);
-                    downloadMetric.innerHTML = `${download.toFixed(1)} <span>Mbps</span>`;
-
-                    gaugeStatus.innerHTML = `<span class="status-spinner"></span> Measuring upload...`;
-                    const upload = await measureUpload();
-
-                    updateUI({
-                        download,
-                        upload,
-                        latency: ping.latency,
-                        jitter: ping.jitter
-                    });
-                } catch (error) {
-                    gaugeStatus.innerHTML = `<i class="fas fa-exclamation-triangle" style="color:#ffb74d;"></i> ${error.message || 'Test failed. Check your connection.'}`;
-                    gaugeValue.textContent = '—';
-                    gaugeUnit.textContent = 'Test incomplete';
-                    startBtn.disabled = false;
-                    againBtn.disabled = !latestResults;
-                } finally {
-                    speedtestCard.classList.remove('running');
-                    isRunning = false;
-                }
-            }
-
-            // ----- Event listeners -----
-            startBtn.addEventListener('click', runSpeedTest);
-            againBtn.addEventListener('click', runSpeedTest);
-            renderHistory();
-            updateConnectionDetails();
-        })();
-    </script>
-</body>
+    
+<script src="common.js"></script> <script src="speed.js"></script></body>
 </html>
