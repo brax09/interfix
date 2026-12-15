@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#08172b">
-  <meta name="description" content="Framework for comparing VPN server performance through a local VPN client.">
+  <meta name="description" content="Compare VPN server performance through a local VPN client.">
   <title>Interfix · VPN Agent</title>
   
   
@@ -266,11 +266,24 @@
         </header>
 </div><main class="shell agent-main">
   <div class="page-header"><h1>VPN Agent</h1><p>Compare the performance of VPN servers through your local VPN client.</p><p class="availability-note">Interfix is available in supported countries and networks only.</p></div>
-  <div class="agent-status"><span class="agent-dot"></span><div><strong>Agent not connected</strong><p>Framework only · Local VPN integration is not implemented.</p></div></div>
-  <section class="section agent-section"><h2>Agent setup</h2><div class="tools-grid agent-grid">
-    <article class="tool-card"><h3>Local VPN</h3><p>VPN client and connection status will appear here when a compatible integration is available.</p><div class="agent-line"><span>Client</span><strong>Not connected</strong></div><div class="agent-line"><span>Current server</span><strong>—</strong></div><button class="btn btn-primary" disabled>Connect agent</button></article>
-    <article class="tool-card"><h3>Test configuration</h3><p>Configure a comparison of available, authorized VPN servers.</p><div class="agent-line"><span>Test metrics</span><strong>Download, upload, latency, jitter</strong></div><div class="agent-line"><span>Servers selected</span><strong>0</strong></div><button class="btn btn-quiet" disabled>Start comparison</button></article>
+  <div class="agent-status" role="status"><span class="agent-dot"></span><div><strong>Ready to configure</strong><p id="agentStatus">Select your VPN service to get started.</p></div></div>
+  <section class="section agent-section"><h2>Test setup</h2><div class="tools-grid agent-grid">
+    <article class="tool-card"><h3>VPN service</h3><p>Choose the VPN service you use on this device.</p>
+      <label for="vpnService">VPN provider</label><select id="vpnService"><option value="">Select a VPN service</option><option>NordVPN</option><option>ExpressVPN</option><option>Proton VPN</option><option>Surfshark</option><option>Mullvad</option><option>Windscribe</option><option>Private Internet Access</option><option>CyberGhost</option><option value="other">Other</option></select>
+      <div id="customProvider" hidden><label for="providerName">Service name</label><input id="providerName" type="text" maxlength="80" placeholder="Enter VPN service name" autocomplete="off"></div>
+      <div class="agent-line"><span>Local agent</span><strong>Not connected</strong></div><div class="agent-line"><span>Current server</span><strong>—</strong></div>
+      <button class="btn btn-quiet" disabled>Connect agent</button><p class="agent-hint">A compatible local agent is required to access server information.</p>
+    </article>
+    <article class="tool-card"><h3>Test configuration</h3><p>Configure a comparison of servers available in your VPN service.</p>
+      <label for="serverSelection">Servers</label><select id="serverSelection" disabled><option>No servers available</option></select>
+      <div class="agent-line"><span>Servers selected</span><strong>0</strong></div><div class="agent-line"><span>Test metrics</span><strong>Download, upload, latency, jitter</strong></div>
+      <button class="btn btn-primary" disabled>Start comparison</button><p class="agent-hint">Connect the local agent and select servers to start.</p>
+    </article>
   </div></section>
-  <section class="section agent-section"><h2>Server performance</h2><article class="tool-card agent-results"><div class="table-scroll"><table class="agent-table"><thead><tr><th>Server</th><th>Download</th><th>Upload</th><th>Latency</th><th>Jitter</th><th>Status</th></tr></thead><tbody><tr><td colspan="6" class="agent-empty">No server results yet.</td></tr></tbody></table></div></article></section>
-  <section class="section agent-section"><h2>Comparison summary</h2><article class="tool-card"><p>Results and recommendations will appear here after a comparison. This page cannot detect, switch, or control VPN servers without a compatible local integration and permission.</p></article></section>
-</main><script src="common.js"></script></body></html>
+  <section class="section agent-section"><h2>Server performance</h2><article class="tool-card agent-results"><div class="agent-line"><span>Test status</span><strong>Not started</strong></div><div class="table-scroll"><table class="agent-table"><thead><tr><th>Server</th><th>Download</th><th>Upload</th><th>Latency</th><th>Jitter</th><th>Status</th></tr></thead><tbody><tr><td colspan="6" class="agent-empty">No server results yet.</td></tr></tbody></table></div></article></section>
+  <section class="section agent-section"><h2>Comparison summary</h2><article class="tool-card"><div class="agent-summary-grid"><div><span>Fastest download</span><strong>—</strong></div><div><span>Fastest upload</span><strong>—</strong></div><div><span>Lowest latency</span><strong>—</strong></div><div><span>Lowest jitter</span><strong>—</strong></div></div><p>Results will appear after a completed comparison.</p></article></section>
+</main><script src="common.js"></script><script>
+const provider=document.getElementById('vpnService'),custom=document.getElementById('customProvider'),nameInput=document.getElementById('providerName'),statusText=document.getElementById('agentStatus');
+function updateProvider(){custom.hidden=provider.value!=='other';const name=provider.value==='other'?nameInput.value.trim():provider.value;statusText.textContent=name?name+' selected · Local agent not connected.':'Select your VPN service to get started.';}
+provider.addEventListener('change',updateProvider);nameInput.addEventListener('input',updateProvider);updateProvider();
+</script></body></html>
