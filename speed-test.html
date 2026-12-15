@@ -578,10 +578,11 @@
         <!-- NAVBAR -->
         <header class="navbar">
             <div class="logo">
-                <div class="logo-icon"><span aria-hidden="true">◉</span></div>
+                <div class="logo-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/></svg></div>
                 <div class="logo-text">Inter<span>fix</span></div>
             </div>
-            <nav class="nav-links" aria-label="Main navigation"><a href="diagnose.html">Diagnose</a>
+            <nav class="nav-links" aria-label="Main navigation"><a href="vpn-agent.html">VPN Agent</a>
+<a href="diagnose.html">Diagnose</a>
 <a href="speed-test.html" class="active" aria-current="page">Speed test</a>
 <a href="index.html">Home</a></nav>
         </header>
@@ -589,7 +590,7 @@
         <!-- PAGE HEADER -->
         <div class="page-header">
             <h1>Speed test</h1>
-            <p>Measure your real download and upload speeds, latency, and jitter. Get a full picture of your connection quality in seconds.</p>
+            <p>Measure your real download and upload speeds, latency, and jitter. Get a full picture of your connection quality in seconds.</p><p class="availability-note">Tests require access to the test server and are available in supported countries and networks only.</p>
         </div>
 
         <!-- SPEED TEST MAIN CARD -->
@@ -639,7 +640,7 @@
                     </div>
                 </div>
 
-                <label for="vpnTest">VPN status (optional)</label><select id="vpnTest"><option value="unknown">Not specified</option><option value="on">Connected</option><option value="off">Not connected</option></select><p class="saved-summary">Uses up to 80 MB per test. Latency is HTTP round-trip time, not ICMP ping.</p><!-- Actions -->
+                <label for="vpnTest">VPN status</label><select id="vpnTest"><option value="unknown">Not specified</option><option value="on">Connected</option><option value="off">Not connected</option></select><!-- Actions -->
                 <div class="test-actions">
                     <button class="btn-primary" id="startTestBtn"><i class="fas fa-play"></i> Start test</button>
                     
@@ -693,7 +694,7 @@
                         </tr>
                     </thead>
                     <tbody id="historyBody"></tbody>
-                </table></div><button id="clearHistory" class="btn-secondary">Clear history</button>
+                </table></div><div class="quality-legend" aria-label="Quality color legend"><span class="rating-excellent">Excellent</span><span class="rating-good">Good</span><span class="rating-fair">Fair</span><span class="rating-poor">Poor / Failed</span></div><button id="clearHistory" class="btn-secondary">Clear history</button>
             </div>
         </div>
 
