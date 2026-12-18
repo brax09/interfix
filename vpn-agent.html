@@ -276,11 +276,15 @@
       <button class="btn btn-primary" id="agentStart" disabled>Test current connection</button>
     </article>
     <article class="tool-card agent-import"><h3>Import test results</h3>
-      <p class="agent-hint">Select a VPN provider on the left, then paste a results table or choose a CSV or TSV file from your device.</p>
+      <p class="agent-hint">Select a VPN provider, paste a results table, or choose a file or screenshot.</p>
       <label for="importFile">Results file</label><input id="importFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
-      <label for="importText">Paste results</label><textarea id="importText" rows="4" maxlength="100000" spellcheck="false" placeholder="Server,Speed,Ping&#10;Server A,56.2,48"></textarea>
-      <label for="importUnit">Speed unit (when not in column heading)</label><select id="importUnit"><option value="">Choose unit if needed</option><option value="Mbps">Mbps</option><option value="kbps">kbps (kilobits/s)</option><option value="KB/s">KB/s (kilobytes/s)</option><option value="MB/s">MB/s (megabytes/s)</option></select>
-      <p class="agent-hint">Use a header row with Server and at least one of Speed, Download, Upload, Ping or Jitter. Speed is treated as download; ping and jitter default to ms. Missing values stay blank.</p>
+      <label for="importText">Paste results</label><textarea id="importText" rows="4" maxlength="100000" spellcheck="false" placeholder="Server,Download(Mbps),Latency(ms)&#10;Server A,56.2,48"></textarea>
+      
+      <p class="agent-hint">Enter a header row with 'Server' and one or more of Download(Mbps), Upload(Mbps), Latency(ms) or Jitter(ms). Then enter rows with servers.</p>
+      <label for="screenshotFile">Screenshot</label><input id="screenshotFile" type="file" accept="image/png,image/jpeg,image/webp">
+      <button class="btn btn-quiet screenshot-reader" id="readScreenshot" disabled>Read screenshot</button>
+      <details id="screenshotReview" class="screenshot-review" hidden><summary>Review recognized text</summary><img id="screenshotPreview" alt="Selected results screenshot"><label for="ocrText">Extracted text</label><textarea id="ocrText" rows="5" readonly></textarea></details>
+      <p id="ocrStatus" class="agent-hint" role="status" aria-live="polite"></p>
       <p id="importStatus" class="agent-hint" role="status" aria-live="polite"></p>
       <button class="btn btn-primary" id="importResults" disabled>Import results</button>
     </article>
@@ -300,4 +304,4 @@
       <div><span>Lowest latency</span><strong id="best-latency">—</strong><span class="agent-best-label" id="best-latency-label"></span></div>
     </div><p id="agentSummaryNote">Results will appear after a completed test.</p>
   </article></section>
-</main><script src="common.js"></script><script src="vpn-agent.js"></script></body></html>
+</main><script src="common.js"></script><script src="screenshot-ocr.js"></script><script src="vpn-agent.js"></script></body></html>

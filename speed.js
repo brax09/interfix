@@ -40,19 +40,45 @@ async function details(){
  }finally{detailsBusy=false;$('detailsBtn').disabled=running;start.disabled=running}
 }
 async function run(){
- if(running||detailsBusy)return;running=true;testColos.clear();$('detailsStatus').textContent='Connection details will be checked after the test.';start.disabled=true;$('detailsBtn').disabled=true;$('vpnTest').disabled=true;$('speedtestCard').classList.add('running');
- const r={download:null,upload:null,latency:null,jitter:null,successRate:0,time:Date.now(),vpn:$('vpnTest').value,status:'failed'};
- const samples=[];
- function updateLatency(){if(samples.length)r.latency=samples.reduce((a,b)=>a+b,0)/samples.length;if(samples.length>=2)r.jitter=samples.slice(1).reduce((a,b,i)=>a+Math.abs(b-samples[i]),0)/(samples.length-1);r.successRate=samples.length/5;metric('latency',r.latency);metric('jitter',r.jitter)}
- $('gaugeProgress').style.strokeDashoffset=534;$('gaugeValue').textContent='—';setRating($('gaugeValue'),null);$('gaugeUnit').textContent='Mbps';$('gaugeScale').textContent='';$('qualityValue').textContent='Testing';setRating($('qualityValue'),null);$('qualityBadge').hidden=false;$('qualityBadge').textContent='Test in progress';setRating($('qualityBadge'),null);setRating($('gaugeStatus'),null);setRating($('gaugeUnit'),null);for(const id of ['ispValue','ipValue','locationValue','serverValue','connectionValue'])$(id).textContent='Pending test';for(const k of metricKeys)metric(k,null);
+ if(running||detailsBusy)return;
+ running=true;start.disabled=true;$('detailsBtn').disabled=true;
+ $('speedtestCard').classList.add('running');
+ $('detailsStatus').textContent='Connection details will be checked after the test.';
+ for(const id of ['ispValue','ipValue','locationValue','serverValue','connectionValue'])$(id).textContent='Pending test';
+ let r;
  try{
-  $('gaugeStatus').textContent='Measuring HTTP latency…';
-  for(let i=0;i<5;i++){const t=performance.now();try{await request('/api/down?bytes=0',{},response=>rememberTestServer(response).arrayBuffer(),false);samples.push(performance.now()-t);updateLatency()}catch(e){if(e.message===REGION_ERROR||/429/.test(e.message))throw e}await sleep(200)}
-  if(samples.length<2)throw Error('Not enough successful latency checks');
-  $('gaugeStatus').textContent='Measuring download…';r.download=await transfer(false);metric('download',r.download);
-  $('gaugeStatus').textContent='Measuring upload…';r.upload=await transfer(true);metric('upload',r.upload);
-  r.status='complete';const score=quality(r),rating=score>=80?'excellent':score>=60?'good':score>=40?'fair':'poor';gauge(r.download,'download');$('gaugeStatus').textContent='Complete';$('qualityValue').textContent=rating[0].toUpperCase()+rating.slice(1)+' · '+score+'/100';setRating($('qualityValue'),rating);$('qualityBadge').textContent='';$('qualityBadge').hidden=true;
- }catch(e){r.error=e.message;$('gaugeStatus').textContent=e.message===REGION_ERROR?REGION_ERROR:e.message.includes('429')?'Server busy (429). Retry later.':'Test failed';$('gaugeValue').textContent='Failed';setRating($('gaugeValue'),'failed');setRating($('gaugeStatus'),'failed');setRating($('gaugeUnit'),'failed');$('gaugeUnit').textContent='Incomplete test';$('gaugeProgress').style.strokeDashoffset=534;$('gaugeScale').textContent='';$('qualityValue').textContent='Not rated';setRating($('qualityValue'),'failed');setRating($('qualityBadge'),'failed');$('qualityBadge').textContent=e.message===REGION_ERROR?REGION_ERROR:'Incomplete test · '+e.message;for(const k of metricKeys)metric(k,r[k],true)}
- finally{r.time=Date.now();try{localStorage.setItem(KEY,JSON.stringify([r,...getHistory()].slice(0,100)))}catch{$('gaugeStatus').textContent+=' · History not saved'}history();await details();running=false;start.disabled=false;$('detailsBtn').disabled=false;$('vpnTest').disabled=false;start.textContent='Test again';$('speedtestCard').classList.remove('running')}
+  r=await measureConnectionWithRetry({
+   onAttempt(attempt){
+    testColos.clear();$('gaugeProgress').style.strokeDashoffset=534;$('gaugeValue').textContent='—';
+    setRating($('gaugeValue'),null);$('gaugeUnit').textContent='Mbps';$('gaugeScale').textContent='';
+    $('qualityValue').textContent='Testing';setRating($('qualityValue'),null);
+    $('qualityBadge').hidden=false;$('qualityBadge').textContent=attempt===2?'Retrying test (2/2)':'Test in progress';
+    for(const id of ['qualityBadge','gaugeStatus','gaugeUnit'])setRating($(id),null);
+    for(const k of metricKeys)metric(k,null);
+   },
+   onRetry(error,delay){
+    $('gaugeStatus').textContent='Retrying connection…';
+    $('qualityBadge').textContent='First attempt failed. Retrying once in '+Math.ceil(delay/1000)+'s.';
+   },
+   onPhase(phase){$('gaugeStatus').textContent=phase==='Measuring latency…'?'Measuring HTTP latency…':phase},
+   onMetric:metric,onProgress:gauge,onResponse:rememberTestServer
+  });
+  r.vpn='unknown';
+  if(r.status==='complete'){
+   const score=quality(r),rating=score>=80?'excellent':score>=60?'good':score>=40?'fair':'poor';
+   gauge(r.download,'download');$('gaugeStatus').textContent='Complete';
+   $('qualityValue').textContent=rating[0].toUpperCase()+rating.slice(1)+' · '+score+'/100';setRating($('qualityValue'),rating);
+   $('qualityBadge').textContent='';$('qualityBadge').hidden=true;
+  }else{
+   const error=r.error||'Test failed';
+   $('gaugeStatus').textContent=error===REGION_ERROR?REGION_ERROR:/429/.test(error)?'Server busy (429). Retry later.':'Test failed';
+   $('gaugeValue').textContent='Failed';for(const id of ['gaugeValue','gaugeStatus','gaugeUnit','qualityValue','qualityBadge'])setRating($(id),'failed');
+   $('gaugeUnit').textContent='Incomplete test';$('gaugeProgress').style.strokeDashoffset=534;$('gaugeScale').textContent='';
+   $('qualityValue').textContent='Not rated';$('qualityBadge').textContent=error===REGION_ERROR?REGION_ERROR:'Incomplete test · '+error;
+   for(const k of metricKeys)metric(k,r[k],true);
+  }
+  try{localStorage.setItem(KEY,JSON.stringify([r,...getHistory()].slice(0,100)))}catch{$('gaugeStatus').textContent+=' · History not saved'}
+  history();await details();
+ }finally{running=false;start.disabled=false;$('detailsBtn').disabled=false;start.textContent='Test again';$('speedtestCard').classList.remove('running')}
 }
 start.onclick=run;$('clearHistory').onclick=()=>{if(confirm('Clear all saved speed tests?')){try{localStorage.removeItem(KEY);history()}catch{alert('History could not be cleared')}}};window.addEventListener('storage',history);history();$('detailsBtn').onclick=details;

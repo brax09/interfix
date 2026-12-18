@@ -3,8 +3,8 @@
 const AGENT_KEY='interfix.vpnHistory.v1';
 const provider=$('vpnService'),custom=$('customProvider'),nameInput=$('providerName'),serverInput=$('serverLabel');
 const agentStart=$('agentStart'),clearAgent=$('clearAgentHistory');
-const importFile=$('importFile'),importText=$('importText'),importUnit=$('importUnit'),importButton=$('importResults');
-let fileReadId=0,fileReading=false;
+const importFile=$('importFile'),importText=$('importText'),importButton=$('importResults');
+let fileReadId=0,fileReading=false,ocrBusy=false;
 let agentRunning=false, unsaved=null;
 function selectedProvider(){
  return provider.value==='other'?nameInput.value.trim():provider.value;
@@ -31,10 +31,11 @@ function agentState(title,detail,phase,dot){
 function updateInputs(){
  custom.hidden=provider.value!=='other';
  for(const el of [provider,nameInput,serverInput])el.disabled=agentRunning;
- agentStart.disabled=agentRunning||!selectedProvider()||!serverInput.value.trim();
+ agentStart.disabled=agentRunning||ocrBusy||!selectedProvider()||!serverInput.value.trim();
  clearAgent.disabled=agentRunning||agentHistory().length===0;
- for(const el of [importFile,importText,importUnit])el.disabled=agentRunning;
- importButton.disabled=agentRunning||fileReading||!selectedProvider()||!importText.value.trim();
+ for(const el of [importFile,importText,$('screenshotFile')])el.disabled=agentRunning||ocrBusy;
+ $('readScreenshot').disabled=agentRunning||ocrBusy||fileReading||!$('screenshotFile').files?.length;
+ importButton.disabled=agentRunning||ocrBusy||fileReading||!selectedProvider()||!importText.value.trim();
 }
 function agentMetric(key,value,failed=false){
  const node=$('agent-'+key);
@@ -60,7 +61,7 @@ function renderAgentHistory(){
   const value=$('best-'+k);value.textContent=best?formattedMetric(k,best[k]):'—';setRating(value,best?metricRating(k,best[k]):null);
   $('best-'+k+'-label').textContent=best?best.server+(!selectedProvider()?' · '+best.provider:'')+(best.status==='imported'?' · Imported':''):'';
  }
- $('agentSummaryNote').textContent=successful.length?successful.length+' usable result'+(successful.length===1?'':'s')+' · Imported and browser measurements may use different methods; compare like with like.':'Results will appear after a completed test.';
+ $('agentSummaryNote').textContent=successful.length?(successful.some(r=>r.status==='complete')?'Results describe connection from this browser.'+(successful.some(r=>r.status==='imported')?' Imported results come from supplied data.':''):'Imported results come from supplied data.'):'Results will appear after a completed test.';
  updateInputs();
 }
 function providerChanged(){
@@ -71,40 +72,29 @@ function providerChanged(){
  for(const k of metricKeys)agentMetric(k,null);
 }
 async function testCurrentConnection(){
- if(agentRunning)return;
+ if(agentRunning||ocrBusy)return;
  const vpn=selectedProvider(),server=serverInput.value.trim();
  if(!vpn||!server){updateInputs();return}
  agentRunning=true;updateInputs();
- const r={provider:vpn,server,time:Date.now(),status:'failed',download:null,upload:null,latency:null,jitter:null,successRate:0};
- const samples=[];
- agentState('Testing connection',vpn+' · '+server,'Measuring latency…','testing');
- for(const k of metricKeys)agentMetric(k,null);
  try{
-  for(let i=0;i<5;i++){
-   const before=performance.now();
-   try{await request('/api/down?bytes=0',{},response=>response.arrayBuffer(),false);samples.push(performance.now()-before)}
-   catch(e){if(e.message===REGION_ERROR||/429/.test(e.message))throw e}
-   if(samples.length){r.latency=samples.reduce((a,b)=>a+b,0)/samples.length;agentMetric('latency',r.latency)}
-   if(samples.length>=2){r.jitter=samples.slice(1).reduce((a,b,i)=>a+Math.abs(b-samples[i]),0)/(samples.length-1);agentMetric('jitter',r.jitter)}
-   r.successRate=samples.length/5;await sleep(200);
+  const result=await measureConnectionWithRetry({
+   onAttempt(attempt){
+    agentState(attempt===2?'Retrying test (2/2)':'Testing connection',vpn+' · '+server,'Measuring latency…','testing');
+    for(const k of metricKeys)agentMetric(k,null);
+   },
+   onRetry(error,delay){agentState('Retrying connection','First attempt failed. Retrying once in '+Math.ceil(delay/1000)+'s.','Retrying…','testing')},
+   onPhase(phase){$('agentPhase').textContent=phase},
+   onMetric:agentMetric,onProgress:(rate,phase)=>agentMetric(phase,rate)
+  });
+  const r={...result,provider:vpn,server};
+  if(r.status==='complete')agentState('Test complete',vpn+' · '+server,'Complete','complete');
+  else{
+   for(const k of metricKeys)agentMetric(k,r[k],true);
+   agentState('Test failed',r.error===REGION_ERROR?REGION_ERROR:/429/.test(r.error)?'Server busy (429). Retry later.':r.error,'Failed','failed');
   }
-  if(samples.length<2)throw Error('Not enough successful latency checks');
-  $('agentPhase').textContent='Measuring download…';
-  r.download=await measureTransfer(false,(rate,phase)=>agentMetric(phase,rate));agentMetric('download',r.download);
-  $('agentPhase').textContent='Measuring upload…';
-  r.upload=await measureTransfer(true,(rate,phase)=>agentMetric(phase,rate));agentMetric('upload',r.upload);
-  r.status='complete';
-  agentState('Test complete',vpn+' · '+server,'Complete','complete');
- }catch(e){
-  r.error=String(e.message||e);
-  for(const k of metricKeys)agentMetric(k,r[k],true);
-  agentState('Test failed',r.error===REGION_ERROR?REGION_ERROR:/429/.test(r.error)?'Server busy (429). Retry later.':r.error,'Failed','failed');
- }finally{
-  r.time=Date.now();
   try{localStorage.setItem(AGENT_KEY,JSON.stringify([r,...agentHistory()].slice(0,100)));unsaved=null}
   catch{unsaved=r;$('agentStatus').textContent+=' · History could not be saved.'}
-  agentRunning=false;renderAgentHistory();
- }
+ }finally{agentRunning=false;renderAgentHistory()}
 }
 // Local import: only user-provided table data; does not contact the VPN client.
 function importMessage(message,kind=''){
@@ -139,7 +129,7 @@ function detectSpeedUnit(header){
  if(/^[mM]B\/s$/.test(u))return 'MB/s';
  return u[0].toLowerCase()==='k'?'kbps':'Mbps';
 }
-function parseImport(text,vpn,fallbackUnit){
+function parseImport(text,vpn,fallbackUnit='Mbps'){
  if(!vpn)throw Error('Select a VPN provider first.');
  if(text.length>100000)throw Error('Results text is too large (100,000 character limit).');
  text=text.replace(/^\uFEFF/,'').trim();
@@ -168,9 +158,9 @@ function parseImport(text,vpn,fallbackUnit){
    if(!match)throw Error('Row '+number+': invalid '+c.key+' value.');
    let v=Number(match[1]),suffix=match[2].trim();
    if(c.key==='download'||c.key==='upload'){
-    const unit=suffix?detectSpeedUnit(suffix):c.unit||fallbackUnit;
+    const unit=suffix?detectSpeedUnit(suffix):c.unit||fallbackUnit||'Mbps';
     const factor=speedFactor(unit);
-    if(factor===null)throw Error('Row '+number+': specify the speed unit in the header, value or unit selector.');
+    if(factor===null)throw Error('Row '+number+': use Mbps, kbps, KB/s or MB/s for speed.');
     v*=factor;
    }else{const unit=suffix||c.unit;if(/^(?:s|sec|seconds)$/i.test(unit))v*=1000;else if(!/^ms$/i.test(unit))throw Error('Row '+number+': unrecognized time unit for '+c.key+'.');}
    if(!validMetric(v))throw Error('Row '+number+': measurement is out of range.');
@@ -191,17 +181,48 @@ async function loadImportFile(){
  finally{if(id===fileReadId){fileReading=false;updateInputs()}}
 }
 function importTestResults(){
- if(agentRunning||fileReading)return;
+ if(agentRunning||fileReading||ocrBusy)return;
  try{
-  const results=parseImport(importText.value,selectedProvider(),importUnit.value),previous=agentHistory();
+  const results=parseImport(importText.value,selectedProvider(),'Mbps'),previous=agentHistory();
   localStorage.setItem(AGENT_KEY,JSON.stringify([...results,...previous].slice(0,100)));unsaved=null;
   importText.value='';importFile.value='';renderAgentHistory();
   importMessage('Imported '+results.length+' result'+(results.length===1?'':'s')+'.'+(results.length+previous.length>100?' Latest 100 results retained.':''),'success');
  }catch(e){importMessage(e.message||'Could not import results.','error')}
 }
+let screenshotPreviewURL='';
+$('screenshotFile').addEventListener('change',()=>{
+ const file=$('screenshotFile').files?.[0];
+ $('screenshotReview').hidden=true;$('ocrText').value='';$('ocrStatus').textContent='';
+ if(screenshotPreviewURL){URL.revokeObjectURL(screenshotPreviewURL);screenshotPreviewURL=''}
+ if(file&&file.size<=12*1024*1024&&['image/png','image/jpeg','image/webp'].includes(file.type)){
+  screenshotPreviewURL=URL.createObjectURL(file);$('screenshotPreview').src=screenshotPreviewURL;
+  $('screenshotReview').hidden=false;$('screenshotReview').open=true;
+ }
+ updateInputs();
+});
+$('readScreenshot').addEventListener('click',async()=>{
+ if(agentRunning||ocrBusy||fileReading)return;
+ const file=$('screenshotFile').files?.[0];if(!file)return;
+ ocrBusy=true;updateInputs();$('ocrStatus').textContent='Preparing screenshot reader…';
+ try{
+  const result=await recognizeResultsImage(file,message=>{$('ocrStatus').textContent=message});
+  $('screenshotReview').hidden=false;$('screenshotReview').open=true;$('ocrText').value=result.text;
+  if(result.csv){
+   // Validate suggested table before offering it, while still requiring user confirmation.
+   try{
+    parseImport(result.csv,selectedProvider()||'Preview','Mbps');
+    if(!importText.value.trim()||confirm('Replace the current pasted results with the recognized table?')){
+     importText.value=result.csv;importMessage('');
+     $('ocrStatus').textContent='Recognized '+result.count+' row'+(result.count===1?'':'s')+'. Review server names, numbers and units in Paste results before importing.'+(result.ignored?' '+result.ignored+' unclear row(s) were skipped.':'');
+    }else $('ocrStatus').textContent='Recognized text is available below. Existing pasted results were kept.';
+   }catch{$('ocrStatus').textContent='Text read, but the table could not be validated. Use the extracted text to enter a correctly formatted table.'}
+  }else $('ocrStatus').textContent=result.text?'Text read, but no results table was identified. Use the extracted text to enter rows in Paste results.':'No text was detected. Try a clear screenshot of the results table.';
+ }catch(e){$('ocrStatus').textContent=e.message||'Screenshot recognition failed.'}
+ finally{ocrBusy=false;updateInputs()}
+});
+window.addEventListener('pagehide',()=>{if(screenshotPreviewURL){URL.revokeObjectURL(screenshotPreviewURL);screenshotPreviewURL=''}});
 importFile.addEventListener('change',loadImportFile);
 importText.addEventListener('input',()=>{++fileReadId;fileReading=false;importMessage('');updateInputs()});
-importUnit.addEventListener('change',updateInputs);
 importButton.addEventListener('click',importTestResults);
 provider.addEventListener('change',providerChanged);
 nameInput.addEventListener('input',providerChanged);
