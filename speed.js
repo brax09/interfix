@@ -1,20 +1,53 @@
 'use strict';
-let running=false,detailsBusy=false;const start=$('startTestBtn');
+let running=false,detailsBusy=false;const testColos=new Set();const start=$('startTestBtn');
 function metric(k,v,failed=false){const el=$(k+'Metric');el.textContent=validMetric(v)?formattedMetric(k,v):failed?'Failed':'— '+(k==='download'||k==='upload'?'Mbps':'ms');setRating(el,validMetric(v)?metricRating(k,v):failed?'failed':null);el.title=validMetric(v)?metricRating(k,v):failed?'Measurement unavailable':''}
 function history(){const body=$('historyBody');body.replaceChildren();for(const r of getHistory().slice(0,5)){const row=body.insertRow();row.insertCell().textContent=new Date(r.time).toLocaleString();for(const k of metricKeys){const c=row.insertCell();c.textContent=formattedMetric(k,r[k],false);setRating(c,metricRating(k,r[k]));c.title=validMetric(r[k])?metricRating(k,r[k]):'Measurement unavailable';}if(r.status==='failed'){row.cells[0].title=r.error||'Incomplete test';row.setAttribute('aria-label','Incomplete test on '+new Date(r.time).toLocaleString())}}if(!body.rows.length){const c=body.insertRow().insertCell();c.colSpan=5;c.textContent='No saved tests yet.'}}
+function rememberTestServer(response){
+ const code=response.headers.get('X-Interfix-Colo');
+ if(code&&/^[A-Z]{3}$/.test(code))testColos.add(code);
+ return response;
+}
+function displayTestServer(lookupCode){
+ const valid=typeof lookupCode==='string'&&/^[A-Z]{3}$/.test(lookupCode);
+ $('serverValue').textContent=testColos.size?'Cloudflare · '+[...testColos].join(', '):valid?'Cloudflare · '+lookupCode+' (lookup)':'Unavailable';
+ $('serverValue').title=testColos.size?'Cloudflare Worker data center(s) handling speed-test requests':valid?'Cloudflare data center handling the connection-details lookup; test edge not confirmed':'';
+}
 function gauge(v,phase){$('gaugeValue').textContent=v.toFixed(1);setRating($('gaugeValue'),metricRating(phase,v));$('gaugeUnit').textContent='Mbps '+phase;const max=Math.max(200,Math.ceil(v/200)*200);$('gaugeProgress').style.strokeDashoffset=534*(1-Math.min(v/max,1));$('gaugeScale').textContent='Scale: '+max+' Mbps'}
-async function transfer(up){let size=1000000,bytes=0,elapsed=0;const begin=performance.now();for(let i=0;i<8&&bytes<40000000;i++){size=Math.min(size,40000000-bytes,up?5000000:10000000);let payload;if(up){payload=new Uint8Array(size);for(let j=0;j<size;j+=65536)crypto.getRandomValues(payload.subarray(j,Math.min(size,j+65536)))}let duration=0,n=0;const sent=performance.now();await request(up?'/api/up':'/api/down?bytes='+size,up?{method:'POST',body:payload}:{},async r=>{const t=performance.now();if(up){await r.arrayBuffer();n=size;duration=performance.now()-sent}else{const reader=r.body.getReader();let last=t;while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;const now=performance.now();if(now-last>150){gauge((bytes+n)*8/Math.max(1,elapsed+now-t)/1000,'download');last=now}}duration=performance.now()-t;if(n!==size)throw Error('Unexpected download size')}} ,false);bytes+=n;elapsed+=Math.max(1,duration);const rate=bytes*8/elapsed/1000;gauge(rate,up?'upload':'download');if(performance.now()-begin>5000||bytes>=40000000)break;size=Math.max(1000000,Math.min(10000000,Math.round(rate*125000*1.5)));await sleep(250)}return bytes*8/elapsed/1000}
+async function transfer(up){let size=1000000,bytes=0,elapsed=0;const begin=performance.now();for(let i=0;i<8&&bytes<40000000;i++){size=Math.min(size,40000000-bytes,up?5000000:10000000);let payload;if(up){payload=new Uint8Array(size);for(let j=0;j<size;j+=65536)crypto.getRandomValues(payload.subarray(j,Math.min(size,j+65536)))}let duration=0,n=0;const sent=performance.now();await request(up?'/api/up':'/api/down?bytes='+size,up?{method:'POST',body:payload}:{},async r=>{rememberTestServer(r);const t=performance.now();if(up){await r.arrayBuffer();n=size;duration=performance.now()-sent}else{const reader=r.body.getReader();let last=t;while(true){const {done,value}=await reader.read();if(done)break;n+=value.byteLength;const now=performance.now();if(now-last>150){gauge((bytes+n)*8/Math.max(1,elapsed+now-t)/1000,'download');last=now}}duration=performance.now()-t;if(n!==size)throw Error('Unexpected download size')}} ,false);bytes+=n;elapsed+=Math.max(1,duration);const rate=bytes*8/elapsed/1000;gauge(rate,up?'upload':'download');if(performance.now()-begin>5000||bytes>=40000000)break;size=Math.max(1000000,Math.min(10000000,Math.round(rate*125000*1.5)));await sleep(250)}return bytes*8/elapsed/1000}
 function clearDetails(){for(const id of ['ispValue','ipValue','locationValue','serverValue','connectionValue'])$(id).textContent='Checking…'}
-async function details(){if(detailsBusy)return;detailsBusy=true;$('detailsBtn').disabled=true;start.disabled=true;clearDetails();const c=navigator.connection;$('connectionValue').textContent=c?`${c.effectiveType||'Unknown'} · ${c.downlink??'—'} Mbps estimated`:'Not exposed by browser';try{const d=await request('/api/info',{},r=>r.json(),false);$('ispValue').textContent=d.isp||'Unavailable';$('ipValue').textContent=d.ip||'Unavailable';$('locationValue').textContent=d.country||'Unavailable';$('serverValue').textContent=d.colo?'Cloudflare '+d.colo:'Cloudflare'}catch{for(const id of ['ispValue','ipValue','locationValue','serverValue'])$(id).textContent='Unavailable'}finally{detailsBusy=false;$('detailsBtn').disabled=running;start.disabled=running}}
+async function details(){
+ if(detailsBusy)return;
+ detailsBusy=true;$('detailsBtn').disabled=true;start.disabled=true;clearDetails();
+ $('detailsStatus').textContent='Checking connection details…';
+ const c=navigator.connection;
+ $('connectionValue').textContent=c?`${c.effectiveType||'Unknown'} · ${c.downlink??'—'} Mbps estimated`:'Not exposed by browser';
+ try{
+  const d=await request('/api/info',{},r=>r.json(),false);
+  if(!d||typeof d!=='object'||Array.isArray(d)||d.error)throw Error('Invalid connection details');
+  const ip=typeof d.ip==='string'&&d.ip.trim()?d.ip.trim():null;
+  const isp=typeof d.isp==='string'&&d.isp.trim()?d.isp.trim():null;
+  const asn=Number.isSafeInteger(d.asn)&&d.asn>0?'AS'+d.asn:null;
+  $('ispValue').textContent=isp?(asn?isp+' · '+asn:isp):asn||'Unavailable';
+  $('ipValue').textContent=ip||'Unavailable';
+  const country=typeof d.country==='string'&&/^[A-Z]{2}$/.test(d.country)&&d.country!=='XX'?d.country:null;
+  $('locationValue').textContent=country||'Unavailable';
+  displayTestServer(d.colo);
+  $('detailsStatus').textContent=ip&&isp&&$('serverValue').textContent!=='Unavailable'?'Connection details updated.':'Some connection details were not provided by the server.';
+ }catch(e){
+  for(const id of ['ispValue','ipValue','locationValue'])$(id).textContent='Unavailable';
+  displayTestServer(null);
+  $('detailsStatus').textContent=/HTTP 404/.test(e.message)?'Connection details endpoint unavailable. Deploy the updated Cloudflare Worker.':'Could not retrieve connection details. Refresh to try again.';
+ }finally{detailsBusy=false;$('detailsBtn').disabled=running;start.disabled=running}
+}
 async function run(){
- if(running||detailsBusy)return;running=true;start.disabled=true;$('detailsBtn').disabled=true;$('vpnTest').disabled=true;$('speedtestCard').classList.add('running');
+ if(running||detailsBusy)return;running=true;testColos.clear();$('detailsStatus').textContent='Connection details will be checked after the test.';start.disabled=true;$('detailsBtn').disabled=true;$('vpnTest').disabled=true;$('speedtestCard').classList.add('running');
  const r={download:null,upload:null,latency:null,jitter:null,successRate:0,time:Date.now(),vpn:$('vpnTest').value,status:'failed'};
  const samples=[];
  function updateLatency(){if(samples.length)r.latency=samples.reduce((a,b)=>a+b,0)/samples.length;if(samples.length>=2)r.jitter=samples.slice(1).reduce((a,b,i)=>a+Math.abs(b-samples[i]),0)/(samples.length-1);r.successRate=samples.length/5;metric('latency',r.latency);metric('jitter',r.jitter)}
  $('gaugeProgress').style.strokeDashoffset=534;$('gaugeValue').textContent='—';setRating($('gaugeValue'),null);$('gaugeUnit').textContent='Mbps';$('gaugeScale').textContent='';$('qualityValue').textContent='Testing';setRating($('qualityValue'),null);$('qualityBadge').textContent='Test in progress';setRating($('qualityBadge'),null);setRating($('gaugeStatus'),null);setRating($('gaugeUnit'),null);for(const id of ['ispValue','ipValue','locationValue','serverValue','connectionValue'])$(id).textContent='Pending test';for(const k of metricKeys)metric(k,null);
  try{
   $('gaugeStatus').textContent='Measuring HTTP latency…';
-  for(let i=0;i<5;i++){const t=performance.now();try{await request('/api/down?bytes=0',{},response=>response.arrayBuffer(),false);samples.push(performance.now()-t);updateLatency()}catch(e){if(/429/.test(e.message))throw e}await sleep(200)}
+  for(let i=0;i<5;i++){const t=performance.now();try{await request('/api/down?bytes=0',{},response=>rememberTestServer(response).arrayBuffer(),false);samples.push(performance.now()-t);updateLatency()}catch(e){if(/429/.test(e.message))throw e}await sleep(200)}
   if(samples.length<2)throw Error('Not enough successful latency checks');
   $('gaugeStatus').textContent='Measuring download…';r.download=await transfer(false);metric('download',r.download);
   $('gaugeStatus').textContent='Measuring upload…';r.upload=await transfer(true);metric('upload',r.upload);
