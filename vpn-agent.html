@@ -273,13 +273,16 @@
       <div id="customProvider" hidden><label for="providerName">Service name</label><input id="providerName" type="text" maxlength="80" placeholder="Enter VPN service name" autocomplete="off"></div>
       <label for="serverLabel">Current server label</label><input id="serverLabel" type="text" maxlength="80" placeholder="Enter a label for your current connection" autocomplete="off">
       <p class="agent-hint">Provider and server are user-entered labels. Interfix measures the browser's current connection; it cannot verify the VPN tunnel or control the local VPN application.</p>
-    </article>
-    <article class="tool-card"><h3>Test configuration</h3>
-      <div class="agent-line"><span>Test server</span><strong>Interfix · Cloudflare</strong></div>
-      <div class="agent-line"><span>Test metrics</span><strong>Download, upload, latency, jitter</strong></div>
-      <div class="agent-line"><span>Test duration</span><strong>7.5s target per transfer</strong></div>
-      <div class="agent-line"><span>Results</span><strong>Saved on this device</strong></div>
       <button class="btn btn-primary" id="agentStart" disabled>Test current connection</button>
+    </article>
+    <article class="tool-card agent-import"><h3>Import test results</h3>
+      <p class="agent-hint">Select a VPN provider on the left, then paste a results table or choose a CSV or TSV file from your device.</p>
+      <label for="importFile">Results file</label><input id="importFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain">
+      <label for="importText">Paste results</label><textarea id="importText" rows="4" maxlength="100000" spellcheck="false" placeholder="Server,Speed,Ping&#10;Server A,56.2,48"></textarea>
+      <label for="importUnit">Speed unit (when not in column heading)</label><select id="importUnit"><option value="">Choose unit if needed</option><option value="Mbps">Mbps</option><option value="kbps">kbps (kilobits/s)</option><option value="KB/s">KB/s (kilobytes/s)</option><option value="MB/s">MB/s (megabytes/s)</option></select>
+      <p class="agent-hint">Use a header row with Server and at least one of Speed, Download, Upload, Ping or Jitter. Speed is treated as download; ping and jitter default to ms. Missing values stay blank.</p>
+      <p id="importStatus" class="agent-hint" role="status" aria-live="polite"></p>
+      <button class="btn btn-primary" id="importResults" disabled>Import results</button>
     </article>
   </div></section>
   <section class="section agent-section"><h2>Server performance</h2><article class="tool-card agent-results">
