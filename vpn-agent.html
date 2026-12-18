@@ -265,25 +265,36 @@
 <a href="index.html">Home</a></nav>
         </header>
 </div><main class="shell agent-main">
-  <div class="page-header"><h1>VPN Agent</h1><p>Compare the performance of VPN servers through your local VPN client.</p><p class="availability-note">Interfix is available in supported countries and networks only.</p></div>
-  <div class="agent-status" role="status"><span class="agent-dot"></span><div><strong>Ready to configure</strong><p id="agentStatus">Select your VPN service to get started.</p></div></div>
+  <div class="page-header"><h1>VPN Agent</h1><p>Measure the performance of your current connection and compare labeled test results.</p></div>
+  <div class="agent-status" role="status" aria-live="polite"><span class="agent-dot" id="agentDot"></span><div><strong id="agentHeadline">Ready to configure</strong><p id="agentStatus">Select your VPN service to get started.</p></div></div>
   <section class="section agent-section"><h2>Test setup</h2><div class="tools-grid agent-grid">
-    <article class="tool-card"><h3>VPN service</h3><p>Choose the VPN service you use on this device.</p>
-      <label for="vpnService">VPN provider</label><select id="vpnService"><option value="">Select a VPN service</option><option>NordVPN</option><option>ExpressVPN</option><option>Proton VPN</option><option>Surfshark</option><option>Mullvad</option><option>Windscribe</option><option>Private Internet Access</option><option>CyberGhost</option><option value="other">Other</option></select>
+    <article class="tool-card"><h3>VPN service</h3>
+      <label for="vpnService">VPN provider</label><select id="vpnService"><option value="">Select a VPN service</option><option>Astrill VPN</option><option>NordVPN</option><option>ExpressVPN</option><option>Proton VPN</option><option>Surfshark</option><option>Mullvad</option><option>Windscribe</option><option>Private Internet Access</option><option>CyberGhost</option><option value="other">Other</option></select>
       <div id="customProvider" hidden><label for="providerName">Service name</label><input id="providerName" type="text" maxlength="80" placeholder="Enter VPN service name" autocomplete="off"></div>
-      <div class="agent-line"><span>Local agent</span><strong>Not connected</strong></div><div class="agent-line"><span>Current server</span><strong>—</strong></div>
-      <button class="btn btn-quiet" disabled>Connect agent</button><p class="agent-hint">A compatible local agent is required to access server information.</p>
+      <label for="serverLabel">Current server label</label><input id="serverLabel" type="text" maxlength="80" placeholder="Enter a label for your current connection" autocomplete="off">
+      <p class="agent-hint">Provider and server are user-entered labels. Interfix measures the browser's current connection; it cannot verify the VPN tunnel or control the local VPN application.</p>
     </article>
-    <article class="tool-card"><h3>Test configuration</h3><p>Configure a comparison of servers available in your VPN service.</p>
-      <label for="serverSelection">Servers</label><select id="serverSelection" disabled><option>No servers available</option></select>
-      <div class="agent-line"><span>Servers selected</span><strong>0</strong></div><div class="agent-line"><span>Test metrics</span><strong>Download, upload, latency, jitter</strong></div>
-      <button class="btn btn-primary" disabled>Start comparison</button><p class="agent-hint">Connect the local agent and select servers to start.</p>
+    <article class="tool-card"><h3>Test configuration</h3>
+      <div class="agent-line"><span>Test server</span><strong>Interfix · Cloudflare</strong></div>
+      <div class="agent-line"><span>Test metrics</span><strong>Download, upload, latency, jitter</strong></div>
+      <div class="agent-line"><span>Test duration</span><strong>7.5s target per transfer</strong></div>
+      <div class="agent-line"><span>Results</span><strong>Saved on this device</strong></div>
+      <button class="btn btn-primary" id="agentStart" disabled>Test current connection</button>
     </article>
   </div></section>
-  <section class="section agent-section"><h2>Server performance</h2><article class="tool-card agent-results"><div class="agent-line"><span>Test status</span><strong>Not started</strong></div><div class="table-scroll"><table class="agent-table"><thead><tr><th>Server</th><th>Download</th><th>Upload</th><th>Latency</th><th>Jitter</th><th>Status</th></tr></thead><tbody><tr><td colspan="6" class="agent-empty">No server results yet.</td></tr></tbody></table></div></article></section>
-  <section class="section agent-section"><h2>Comparison summary</h2><article class="tool-card"><div class="agent-summary-grid"><div><span>Fastest download</span><strong>—</strong></div><div><span>Fastest upload</span><strong>—</strong></div><div><span>Lowest latency</span><strong>—</strong></div><div><span>Lowest jitter</span><strong>—</strong></div></div><p>Results will appear after a completed comparison.</p></article></section>
-</main><script src="common.js"></script><script>
-const provider=document.getElementById('vpnService'),custom=document.getElementById('customProvider'),nameInput=document.getElementById('providerName'),statusText=document.getElementById('agentStatus');
-function updateProvider(){custom.hidden=provider.value!=='other';const name=provider.value==='other'?nameInput.value.trim():provider.value;statusText.textContent=name?name+' selected · Local agent not connected.':'Select your VPN service to get started.';}
-provider.addEventListener('change',updateProvider);nameInput.addEventListener('input',updateProvider);updateProvider();
-</script></body></html>
+  <section class="section agent-section"><h2>Server performance</h2><article class="tool-card agent-results">
+    <div class="agent-line"><span>Test status</span><strong id="agentPhase">Not started</strong></div>
+    <div class="latest-test-metrics agent-live-metrics" aria-label="Current test">
+      <div><span>Download</span><strong id="agent-download">—</strong></div><div><span>Upload</span><strong id="agent-upload">—</strong></div><div><span>Latency</span><strong id="agent-latency">—</strong></div><div><span>Jitter</span><strong id="agent-jitter">—</strong></div>
+    </div>
+    <div class="table-scroll"><table class="agent-table"><thead><tr><th>Server label</th><th>Download</th><th>Upload</th><th>Latency</th><th>Jitter</th><th>Status</th></tr></thead><tbody id="agentHistory"><tr><td colspan="6" class="agent-empty">No server results yet.</td></tr></tbody></table></div>
+    <button class="btn btn-quiet agent-clear" id="clearAgentHistory" disabled>Clear results</button>
+  </article></section>
+  <section class="section agent-section"><h2>Comparison summary</h2><article class="tool-card">
+    <div class="agent-summary-grid">
+      <div><span>Fastest download</span><strong id="best-download">—</strong><span class="agent-best-label" id="best-download-label"></span></div>
+      <div><span>Fastest upload</span><strong id="best-upload">—</strong><span class="agent-best-label" id="best-upload-label"></span></div>
+      <div><span>Lowest latency</span><strong id="best-latency">—</strong><span class="agent-best-label" id="best-latency-label"></span></div>
+    </div><p id="agentSummaryNote">Results will appear after a completed test.</p>
+  </article></section>
+</main><script src="common.js"></script><script src="vpn-agent.js"></script></body></html>
