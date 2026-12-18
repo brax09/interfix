@@ -15,7 +15,19 @@ function summary(r){return r?`${r.status==='failed'?'Incomplete test · ':''}${f
 function showSaved(){const r=getHistory()[0];if($('savedSummary'))$('savedSummary').textContent=summary(r);for(const [id,k] of [['homeDown','download'],['homeUp','upload'],['homePing','latency']])if($(id)){$(id).textContent=r?formattedMetric(k,r[k]):'—';setRating($(id),r?metricRating(k,r[k]):null)}}
 window.addEventListener('storage',showSaved);window.addEventListener('pageshow',showSaved);showSaved();
 function url(path){return TEST_BASE+path+(path.includes('?')?'&':'?')+'cacheBust='+Date.now()+'-'+Math.random()}
-async function request(path,options={},consume=r=>r.arrayBuffer(),retry=true){for(let i=0;i<2;i++){const c=new AbortController();const t=setTimeout(()=>c.abort(),25000);let delay=0;try{const r=await fetch(url(path),{cache:'no-store',...options,signal:c.signal});if(r.status===429&&retry&&i===0){const h=r.headers.get('Retry-After');delay=h?(Number.isFinite(Number(h))?Number(h)*1000:Date.parse(h)-Date.now()):2000;if(!Number.isFinite(delay)||delay>10000)throw Error('Server busy (429). Retry later.');await r.body?.cancel()}else{if(!r.ok)throw Error('Test server HTTP '+r.status);return await consume(r)}}catch(e){throw Error(e.name==='AbortError'?'Request timed out':e.message)}finally{clearTimeout(t)}await sleep(Math.max(1000,delay))}throw Error('Server busy')}
-async function probe(target){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000),s=performance.now();try{const r=await fetch(target,{cache:'no-store',signal:c.signal});await r.arrayBuffer();return {ok:r.ok,status:r.status,ms:performance.now()-s}}catch{return {ok:false}}finally{clearTimeout(t)}}
+const REGION_ERROR='Test region not supported';
+async function isRegionBlocked(response){
+ if(response.status===451)return true;
+ // Only classify an explicit regional denial, not a generic 403, timeout or outage.
+ if(response.status!==403&&response.status!==400)return false;
+ try{
+  const body=(await response.text()).trim();
+  if(/^(test region not supported|region not supported|unsupported region|region_not_supported|unsupported_region)$/i.test(body))return true;
+  const data=JSON.parse(body);
+  return [data.code,data.error,data.message].some(value=>typeof value==='string'&&/^(test region not supported|region not supported|unsupported region|region_not_supported|unsupported_region)$/i.test(value.trim()));
+ }catch{return false}
+}
+async function request(path,options={},consume=r=>r.arrayBuffer(),retry=true){for(let i=0;i<2;i++){const c=new AbortController();const t=setTimeout(()=>c.abort(),25000);let delay=0;try{const r=await fetch(url(path),{cache:'no-store',...options,signal:c.signal});if(r.status===429&&retry&&i===0){const h=r.headers.get('Retry-After');delay=h?(Number.isFinite(Number(h))?Number(h)*1000:Date.parse(h)-Date.now()):2000;if(!Number.isFinite(delay)||delay>10000)throw Error('Server busy (429). Retry later.');await r.body?.cancel()}else{if(!r.ok){if(await isRegionBlocked(r))throw Error(REGION_ERROR);throw Error('Test server HTTP '+r.status);}return await consume(r)}}catch(e){throw Error(e.name==='AbortError'?'Request timed out':e.message)}finally{clearTimeout(t)}await sleep(Math.max(1000,delay))}throw Error('Server busy')}
+async function probe(target){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000),s=performance.now();try{const r=await fetch(target,{cache:'no-store',signal:c.signal});const regional=!r.ok&&await isRegionBlocked(r);if(!regional&&!r.bodyUsed)await r.arrayBuffer();return {ok:r.ok,status:r.status,regional,ms:performance.now()-s}}catch{return {ok:false}}finally{clearTimeout(t)}}
 function quality(r){const clamp=x=>Math.max(0,Math.min(1,x));const score=Math.round(35*clamp(r.download/100)+20*clamp(r.upload/20)+25*clamp(1-r.latency/200)+10*clamp(1-r.jitter/50)+10*clamp(r.successRate??0));return Math.min(score,r.download<1||r.upload<.2?35:100)}
 if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
